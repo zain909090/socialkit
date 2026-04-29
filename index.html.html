@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SocialKit — Your Social Media Toolkit</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0b;
+    --surface: #111113;
+    --surface2: #18181b;
+    --surface3: #1f1f24;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f0f2;
+    --text2: #8a8a9a;
+    --text3: #5a5a6a;
+    --accent: #7c6af7;
+    --accent2: #a78bfa;
+    --accent-glow: rgba(124, 106, 247, 0.25);
+    --green: #4ade80;
+    --green-dim: rgba(74, 222, 128, 0.1);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-xs: 6px;
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Noise overlay ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 99px; }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 60px;
+    background: rgba(10, 10, 11, 0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .nav-logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), #c084fc);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .nav-logo-text {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--text2);
+    font-size: 13.5px;
+    font-weight: 450;
+    padding: 6px 12px;
+    border-radius: var(--radius-xs);
+    transition: color var(--transition), background var(--transition);
+  }
+
+  .nav-links a:hover {
+    color: var(--text);
+    background: var(--surface2);
+  }
+
+  .nav-badge {
+    background: linear-gradient(135deg, var(--accent), #c084fc);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-left: 8px;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    padding: 160px 32px 100px;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse at center, rgba(124,106,247,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: 99px;
+    margin-bottom: 28px;
+    letter-spacing: 0.2px;
+  }
+
+  .hero-tag span { color: var(--accent2); }
+
+  h1 {
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+  }
+
+  h1 em {
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+    background: linear-gradient(135deg, var(--accent2), #e879f9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 17px;
+    color: var(--text2);
+    max-width: 480px;
+    margin: 0 auto 48px;
+    font-weight: 400;
+    line-height: 1.7;
+  }
+
+  .hero-tools {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hero-tool-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-size: 13px;
+    padding: 7px 16px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all var(--transition);
+    text-decoration: none;
+  }
+
+  .hero-tool-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent2);
+    background: rgba(124,106,247,0.08);
+  }
+
+  /* ── MAIN CONTENT ── */
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 24px 120px;
+  }
+
+  /* ── SECTION ── */
+  .section {
+    margin-bottom: 24px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color var(--transition);
+  }
+
+  .card:hover { border-color: var(--border2); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 24px 18px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .card-header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .card-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .icon-purple { background: rgba(124,106,247,0.12); }
+  .icon-pink   { background: rgba(236,72,153,0.1); }
+  .icon-blue   { background: rgba(59,130,246,0.1); }
+  .icon-amber  { background: rgba(245,158,11,0.1); }
+  .icon-green  { background: rgba(74,222,128,0.1); }
+
+  .card-title {
+    font-size: 15.5px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  .card-chevron {
+    color: var(--text3);
+    transition: transform var(--transition);
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .card.open .card-chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    padding: 0 24px 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .card.open .card-body { display: block; }
+
+  /* ── CONTROLS ── */
+  .ctrl-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    margin-top: 20px;
+  }
+
+  .ctrl-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .ctrl-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .ctrl-select, .ctrl-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 13.5px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    outline: none;
+    width: 100%;
+    transition: border-color var(--transition), box-shadow var(--transition);
+    appearance: none;
+  }
+
+  .ctrl-select:focus, .ctrl-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .ctrl-select option { background: var(--surface2); }
+
+  /* toggle */
+  .ctrl-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    color: var(--text2);
+    cursor: pointer;
+    padding: 9px 0;
+  }
+
+  .toggle-switch {
+    width: 36px; height: 20px;
+    background: var(--surface3);
+    border-radius: 99px;
+    position: relative;
+    flex-shrink: 0;
+    transition: background var(--transition);
+    border: 1px solid var(--border2);
+  }
+
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--text3);
+    transition: transform var(--transition), background var(--transition);
+  }
+
+  input[type=checkbox]:checked + .ctrl-toggle .toggle-switch {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  input[type=checkbox]:checked + .ctrl-toggle .toggle-switch::after {
+    transform: translateX(16px);
+    background: white;
+  }
+
+  input[type=checkbox] { display: none; }
+
+  /* ── BUTTON ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-family: var(--font);
+    font-size: 13.5px;
+    font-weight: 550;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    transition: all var(--transition);
+    letter-spacing: -0.1px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent2);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px var(--accent-glow);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover {
+    background: var(--surface3);
+    color: var(--text);
+    border-color: var(--border2);
+  }
+
+  .btn-copy {
+    background: transparent;
+    color: var(--text3);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+
+  .btn-copy:hover {
+    color: var(--green);
+    border-color: var(--green);
+    background: var(--green-dim);
+  }
+
+  .btn-copy.copied {
+    color: var(--green);
+    border-color: var(--green);
+    background: var(--green-dim);
+  }
+
+  /* ── OUTPUT LIST ── */
+  .output-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .output-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    transition: border-color var(--transition);
+    animation: fadeUp 0.3s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .output-item:hover { border-color: var(--border2); }
+
+  .output-text {
+    font-size: 14px;
+    color: var(--text);
+    flex: 1;
+    word-break: break-word;
+  }
+
+  .output-text.mono {
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  /* font preview */
+  .font-label {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: var(--mono);
+    margin-bottom: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .font-preview {
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  /* bio / caption blocks */
+  .bio-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-bottom: 10px;
+    transition: border-color var(--transition);
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .bio-item:hover { border-color: var(--border2); }
+
+  .bio-item p {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.65;
+  }
+
+  .bio-item-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+  }
+
+  /* hashtags */
+  .hashtag-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .hashtag-pill {
+    background: rgba(124,106,247,0.1);
+    border: 1px solid rgba(124,106,247,0.2);
+    color: var(--accent2);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 13px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all var(--transition);
+    font-family: var(--mono);
+  }
+
+  .hashtag-pill:hover {
+    background: rgba(124,106,247,0.2);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .hashtag-pill.copied {
+    background: var(--green-dim);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .copy-all-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+
+  /* empty state */
+  .empty-state {
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--text3);
+    font-size: 13.5px;
+  }
+
+  .empty-icon { font-size: 28px; margin-bottom: 10px; }
+
+  /* divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* section label */
+  .section-label {
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin: 60px 0 20px;
+  }
+
+  /* ── API KEY BANNER ── */
+  .api-banner {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5), 0 0 0 1px var(--accent-glow);
+    max-width: 520px;
+    width: calc(100% - 48px);
+    animation: slideUp 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+
+  @keyframes slideUp {
+    from { opacity:0; transform: translateX(-50%) translateY(20px); }
+    to   { opacity:1; transform: translateX(-50%) translateY(0); }
+  }
+
+  .api-banner.hidden { display: none; }
+
+  .api-banner-icon { font-size: 20px; flex-shrink: 0; }
+
+  .api-banner-content { flex: 1; }
+
+  .api-banner-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .api-banner-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .api-key-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    outline: none;
+    min-width: 0;
+  }
+
+  .api-key-input:focus { border-color: var(--accent); }
+  .api-key-input::placeholder { color: var(--text3); }
+
+  .api-banner-close {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 2px 4px;
+    flex-shrink: 0;
+    transition: color var(--transition);
+  }
+
+  .api-banner-close:hover { color: var(--text); }
+
+  /* AI badge on buttons */
+  .ai-badge {
+    font-size: 10px;
+    background: linear-gradient(135deg, var(--accent), #c084fc);
+    color: white;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  /* Loading state */
+  .ai-loading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 24px 0;
+    color: var(--text3);
+    font-size: 13.5px;
+  }
+
+  .ai-spinner {
+    width: 18px; height: 18px;
+    border: 2px solid var(--surface3);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text3);
+    font-size: 13px;
+  }
+
+  footer span { color: var(--text2); }
+  footer a { color: var(--accent2); text-decoration: none; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    nav { padding: 0 16px; }
+    .nav-links { display: none; }
+    .hero { padding: 110px 20px 70px; }
+    .container { padding: 0 14px 80px; }
+    .card-header { padding: 18px 18px 14px; }
+    .card-body { padding: 0 18px 18px; }
+    .ctrl-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">✦</div>
+    <span class="nav-logo-text">SocialKit</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#usernames">Usernames</a></li>
+    <li><a href="#fonts">Fonts</a></li>
+    <li><a href="#bios">Bios</a></li>
+    <li><a href="#captions">Captions</a></li>
+    <li><a href="#hashtags">Hashtags</a></li>
+    <li><span class="nav-badge">Free</span></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-tag">✦ <span>5 tools</span> — one toolkit for creators</div>
+  <h1>Grow your<br><em>social presence</em></h1>
+  <p class="hero-sub">Generate usernames, stylish fonts, bios, captions, and hashtags — crafted for creators who want to stand out.</p>
+  <div class="hero-tools">
+    <a href="#usernames" class="hero-tool-pill">@ Usernames</a>
+    <a href="#fonts"     class="hero-tool-pill">Ａ Fonts</a>
+    <a href="#bios"      class="hero-tool-pill">✍ Bios</a>
+    <a href="#captions"  class="hero-tool-pill">💬 Captions</a>
+    <a href="#hashtags"  class="hero-tool-pill"># Hashtags</a>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<div class="container">
+  <div class="section-label">Tools</div>
+
+  <!-- 1. USERNAME GENERATOR -->
+  <div class="section card" id="usernames">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-icon icon-purple">@</div>
+        <div>
+          <div class="card-title">Username Generator</div>
+          <div class="card-desc">Unique handles crafted for your vibe</div>
+        </div>
+      </div>
+      <div class="card-chevron">⌄</div>
+    </div>
+    <div class="card-body">
+      <div class="ctrl-row">
+        <div class="ctrl-group">
+          <div class="ctrl-label">Style</div>
+          <select class="ctrl-select" id="un-style">
+            <option value="aesthetic">Aesthetic</option>
+            <option value="gaming">Gaming</option>
+            <option value="professional">Professional</option>
+            <option value="minimal">Minimal</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-label">Length</div>
+          <select class="ctrl-select" id="un-length">
+            <option value="short">Short (4–7)</option>
+            <option value="medium" selected>Medium (8–12)</option>
+            <option value="long">Long (13–18)</option>
+          </select>
+        </div>
+        <div class="ctrl-group" style="justify-content:flex-end;padding-top:22px;min-width:auto;">
+          <input type="checkbox" id="un-numbers">
+          <label for="un-numbers" class="ctrl-toggle">
+            <div class="toggle-switch"></div>
+            Add numbers
+          </label>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="generateUsernames()">✦ Generate Usernames</button>
+      <div id="un-output" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <!-- 2. FONT GENERATOR -->
+  <div class="section card" id="fonts">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-icon icon-pink">Ａ</div>
+        <div>
+          <div class="card-title">Font Generator</div>
+          <div class="card-desc">Instagram-compatible Unicode styles</div>
+        </div>
+      </div>
+      <div class="card-chevron">⌄</div>
+    </div>
+    <div class="card-body">
+      <div class="ctrl-row">
+        <div class="ctrl-group" style="flex:1;min-width:100%;">
+          <div class="ctrl-label">Your Text</div>
+          <input type="text" class="ctrl-input" id="font-input" placeholder="Type anything here…" oninput="generateFonts()" />
+        </div>
+      </div>
+      <div id="font-output">
+        <div class="empty-state">
+          <div class="empty-icon">✦</div>
+          Start typing to see font previews
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. BIO GENERATOR -->
+  <div class="section card" id="bios">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-icon icon-blue">✍</div>
+        <div>
+          <div class="card-title">Bio Generator</div>
+          <div class="card-desc">Short, punchy bios for your niche</div>
+        </div>
+      </div>
+      <div class="card-chevron">⌄</div>
+    </div>
+    <div class="card-body">
+      <div class="ctrl-row">
+        <div class="ctrl-group">
+          <div class="ctrl-label">Niche</div>
+          <select class="ctrl-select" id="bio-niche">
+            <option value="fitness">Fitness</option>
+            <option value="mun">MUN / Debate</option>
+            <option value="aesthetic">Aesthetic</option>
+            <option value="business">Business</option>
+            <option value="student">Student</option>
+            <option value="travel">Travel</option>
+            <option value="art">Art & Design</option>
+            <option value="food">Food</option>
+            <option value="tech">Tech</option>
+            <option value="music">Music</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-label">Tone</div>
+          <select class="ctrl-select" id="bio-tone">
+            <option value="confident">Confident</option>
+            <option value="playful">Playful</option>
+            <option value="minimal">Minimal</option>
+            <option value="serious">Serious</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="generateBios()">✦ Generate Bios</button>
+      <div id="bio-output" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <!-- 4. CAPTION GENERATOR -->
+  <div class="section card" id="captions">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-icon icon-amber">💬</div>
+        <div>
+          <div class="card-title">Caption Generator</div>
+          <div class="card-desc">Scroll-stopping captions for every post</div>
+        </div>
+      </div>
+      <div class="card-chevron">⌄</div>
+    </div>
+    <div class="card-body">
+      <div class="ctrl-row">
+        <div class="ctrl-group">
+          <div class="ctrl-label">Topic or Mood</div>
+          <input type="text" class="ctrl-input" id="cap-topic" placeholder="e.g. sunset, Monday motivation, gym…" />
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-label">Vibe</div>
+          <select class="ctrl-select" id="cap-vibe">
+            <option value="inspired">Inspired</option>
+            <option value="funny">Funny</option>
+            <option value="deep">Deep</option>
+            <option value="aesthetic">Aesthetic</option>
+            <option value="hype">Hype</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="generateCaptions()">✦ Generate Captions</button>
+      <div id="cap-output" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <!-- 5. HASHTAG GENERATOR -->
+  <div class="section card" id="hashtags">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-icon icon-green">#</div>
+        <div>
+          <div class="card-title">Hashtag Generator</div>
+          <div class="card-desc">Reach more people with targeted tags</div>
+        </div>
+      </div>
+      <div class="card-chevron">⌄</div>
+    </div>
+    <div class="card-body">
+      <div class="ctrl-row">
+        <div class="ctrl-group">
+          <div class="ctrl-label">Niche / Topic</div>
+          <input type="text" class="ctrl-input" id="ht-niche" placeholder="e.g. fitness, photography, startup…" />
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-label">Platform</div>
+          <select class="ctrl-select" id="ht-platform">
+            <option value="instagram">Instagram</option>
+            <option value="tiktok">TikTok</option>
+            <option value="twitter">X / Twitter</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="generateHashtags()">✦ Generate Hashtags</button>
+      <div id="ht-output" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- API KEY BANNER -->
+<div class="api-banner" id="apiBanner">
+  <div class="api-banner-icon">🔑</div>
+  <div class="api-banner-content">
+    <div class="api-banner-title">Add your Anthropic API key to unlock AI-powered Bios, Captions & Hashtags</div>
+    <div class="api-banner-row">
+      <input type="password" class="api-key-input" id="apiKeyInput" placeholder="sk-ant-api03-..." />
+      <button class="btn btn-primary" style="padding:7px 16px;font-size:13px;" onclick="saveApiKey()">Save</button>
+    </div>
+  </div>
+  <button class="api-banner-close" onclick="dismissBanner()" title="Dismiss">×</button>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>Made with ♥ by <span>Zain</span> · <a href="#">SocialKit</a> — Free forever</p>
+</footer>
+
+<script>
+'use strict';
+
+/* ──────────────────────────────────────
+   UTILITIES
+────────────────────────────────────── */
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+function pick(arr, n) { return shuffle(arr).slice(0, n); }
+
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1800);
+  } catch {
+    btn.textContent = '✓';
+  }
+}
+
+function toggleCard(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+/* ──────────────────────────────────────
+   1. USERNAME GENERATOR
+────────────────────────────────────── */
+const UN = {
+  aesthetic: {
+    prefixes: ['luna','nova','celeste','aura','lyra','mila','zara','soleil','rio','vela','aria','nara','ciel','eden','dusk'],
+    suffixes: ['vibes','aura','dreamy','soft','glow','haze','bloom','dusk','sky','lux','rose','mist','veil','void','pure'],
+    nouns:    ['moon','star','cloud','petal','wave','leaf','soul','fire','rain','snow']
+  },
+  gaming: {
+    prefixes: ['Dark','Shadow','Void','Hyper','Steel','Cyber','Ultra','Ghost','Neo','Blaze','Rift','Nexus','Apex','Rogue','Xeno'],
+    suffixes: ['Blade','Strike','Force','Rage','Kill','Hunt','Storm','Byte','Code','Ware','Core','Shot','Hawk','Wolf','Viper'],
+    nouns:    ['Storm','Wolf','Hawk','Viper','Dragon','Titan','Reaper','Ninja','Raven','Cobra']
+  },
+  professional: {
+    prefixes: ['Alex','Jordan','Morgan','Riley','Taylor','Casey','Quinn','Blake','Drew','Cameron'],
+    suffixes: ['Pro','Works','Labs','Hub','Co','Media','Studio','Agency','Group','Official'],
+    nouns:    ['Creative','Digital','Media','Strategy','Brand','Growth','Vision','Build','Launch','Scale']
+  },
+  minimal: {
+    prefixes: ['x','v','k','z','m','j','r','n','e','l','s','t','d','f','h'],
+    suffixes: ['xo','io','co','so','do','go','ro','no','lo','mo','bo','fo','to','zo','vo'],
+    nouns:    ['dot','lab','log','kit','set','bit','arc','vox','hex','zap']
+  }
+};
+
+const NUMS = ['_0','_1','_7','_99','_00','_x','_v2','_3','_ii','_07'];
+
+function generateUsernames() {
+  const style  = document.getElementById('un-style').value;
+  const length = document.getElementById('un-length').value;
+  const addNums = document.getElementById('un-numbers').checked;
+  const data    = UN[style];
+  const results = [];
+
+  for (let i = 0; i < 6; i++) {
+    let name = '';
+    const pattern = Math.random();
+
+    if (pattern < 0.35)      name = rand(data.prefixes) + '_' + rand(data.nouns);
+    else if (pattern < 0.65) name = rand(data.prefixes) + rand(data.suffixes);
+    else                     name = rand(data.nouns) + '_' + rand(data.suffixes);
+
+    if (addNums) name += rand(NUMS);
+
+    const lengthMap = { short: [4,7], medium: [8,12], long: [13,18] };
+    const [min, max] = lengthMap[length];
+    if (name.length < min) name += rand(data.nouns).slice(0, min - name.length);
+    if (name.length > max) name = name.slice(0, max);
+
+    results.push(name.toLowerCase().replace(/\s+/g,'_'));
+  }
+
+  const out = document.getElementById('un-output');
+  out.innerHTML = '<div class="output-list">' +
+    results.map((n,i) => `
+      <div class="output-item" style="animation-delay:${i*50}ms">
+        <span class="output-text mono">@${n}</span>
+        <button class="btn btn-copy" onclick="copyText('@${n}', this)">Copy</button>
+      </div>`).join('') +
+  '</div>';
+}
+
+/* ──────────────────────────────────────
+   2. FONT GENERATOR
+────────────────────────────────────── */
+const FONT_MAPS = {
+  bold: {
+    from: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+    to:   '𝗔𝗕𝗖𝗗𝗘𝗙𝗚𝗛𝗜𝗝𝗞𝗟𝗠𝗡𝗢𝗣𝗤𝗥𝗦𝗧𝗨𝗩𝗪𝗫𝗬𝗭𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘅𝘆𝘇𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵'
+  },
+  italic: {
+    from: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+    to:   '𝘈𝘉𝘊𝘋𝘌𝘍𝘎𝘏𝘐𝘑𝘒𝘓𝘔𝘕𝘖𝘗𝘘𝘙𝘚𝘛𝘜𝘝𝘞𝘟𝘠𝘡𝘢𝘣𝘤𝘥𝘦𝘧𝘨𝘩𝘪𝘫𝘬𝘭𝘮𝘯𝘰𝘱𝘲𝘳𝘴𝘵𝘶𝘷𝘸𝘹𝘺𝘻'
+  },
+  cursive: {
+    from: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+    to:   '𝒜ℬ𝒞𝒟ℰℱ𝒢ℋℐ𝒥𝒦ℒℳ𝒩𝒪𝒫𝒬ℛ𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵𝒶𝒷𝒸𝒹ℯ𝒻ℊ𝒽𝒾𝒿𝓀𝓁𝓂𝓃ℴ𝓅𝓆𝓇𝓈𝓉𝓊𝓋𝓌𝓍𝓎𝓏'
+  },
+  aesthetic: {
+    from: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+    to:   'ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ０１２３４５６７８９'
+  },
+  smallcaps: {
+    from: 'abcdefghijklmnopqrstuvwxyz',
+    to:   'ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘQʀꜱᴛᴜᴠᴡxʏᴢ'
+  }
+};
+
+const FONT_LABELS = {
+  bold: '𝗕𝗼𝗹𝗱',
+  italic: '𝘐𝘵𝘢𝘭𝘪𝘤',
+  cursive: '𝒞𝓊𝓇𝓈𝒾𝓋ℯ',
+  aesthetic: 'Ａｅｓｔｈｅｔｉｃ',
+  smallcaps: 'ꜱᴍᴀʟʟ ᴄᴀᴘꜱ'
+};
+
+function convertFont(text, key) {
+  const map = FONT_MAPS[key];
+  return [...text].map(ch => {
+    const idx = map.from.indexOf(ch);
+    if (idx === -1) return ch;
+    return [...map.to][idx];
+  }).join('');
+}
+
+function generateFonts() {
+  const text = document.getElementById('font-input').value;
+  const out  = document.getElementById('font-output');
+
+  if (!text.trim()) {
+    out.innerHTML = '<div class="empty-state"><div class="empty-icon">✦</div>Start typing to see font previews</div>';
+    return;
+  }
+
+  out.innerHTML = '<div class="output-list">' +
+    Object.keys(FONT_MAPS).map((key,i) => {
+      const converted = convertFont(text, key);
+      return `
+        <div class="output-item" style="animation-delay:${i*60}ms">
+          <div style="flex:1">
+            <div class="font-label">${FONT_LABELS[key]}</div>
+            <div class="font-preview">${converted}</div>
+          </div>
+          <button class="btn btn-copy" onclick="copyText(\`${converted.replace(/`/g,'\\`')}\`, this)">Copy</button>
+        </div>`;
+    }).join('') +
+  '</div>';
+}
+
+/* ──────────────────────────────────────
+   3. BIO GENERATOR
+────────────────────────────────────── */
+const BIO_DATA = {
+  fitness: {
+    confident: [
+      "Personal trainer • Transforming bodies & minds 💪 | Your results start here →",
+      "Fitness coach | Stronger every rep. Leaner every set. | DMs open for coaching ⚡",
+      "I don't find time for fitness. I make it. 🔥 | Coach | Content creator",
+      "Built discipline. Built muscle. Building others. 🏋️ | Online coaching ↓",
+      "From burnout to beast mode. 💥 Sharing the journey every step."
+    ],
+    playful: [
+      "Gym addict who also loves pizza 🍕🏋️ | Balanced lifestyle advocate",
+      "Sweat, rest, repeat 🌀 | Turning cardio hate into cardio… tolerance",
+      "Yes I track macros. No I won't explain it at dinner. 😂 | Fitness creator",
+      "My hobby is lifting. My other hobby is talking about lifting. 💪😅",
+      "Professional sore person 🥲 | Sharing workouts that actually work"
+    ],
+    minimal: [
+      "Fitness coach · Movement & mindset",
+      "Lift. Eat. Sleep. Grow. 🌱",
+      "Strength training · Online coaching",
+      "Moving daily · Living fully",
+      "Body by iron · Mindset by choice"
+    ],
+    serious: [
+      "Certified Personal Trainer | Sports Nutrition | Helping you build sustainable results.",
+      "Fitness educator. Science-backed training advice for long-term health.",
+      "Strength & conditioning coach | Evidence-based methods | No shortcuts.",
+      "Performance training | Helping athletes and everyday people move better.",
+      "Fitness professional | 8+ years | Specializing in body recomposition."
+    ]
+  },
+  mun: {
+    confident: [
+      "Delegate by day. Diplomat by nature. 🌍 | MUN enthusiast | Future world leader",
+      "Debating since before it was cool. 🎤 | MUN director | Global thinker",
+      "Negotiating peace in committee. Chaos in the hallways. 😂🌐 | MUN head delegate",
+      "Representing nations. Building futures. ✨ | MUN addict",
+      "Best delegate isn't a title. It's a standard. 🏅 | Policy. Debate. Change."
+    ],
+    playful: [
+      "Professional over-speaker 🎤😂 | MUN kid since forever | Policy nerd",
+      "Currently negotiating a resolution. Or just arguing. Same thing. 🌍",
+      "Motioning to suspend the rules of being normal. 😅 | MUN geek",
+      "I cite sources in casual conversation and I'm proud of it 📚 | MUNer",
+      "My love language is unmoderated caucus ✌️ | MUN since forever"
+    ],
+    minimal: [
+      "MUN delegate · Global affairs · Policy",
+      "Diplomat in training 🌍",
+      "Debate. Negotiate. Lead.",
+      "MUN | Student diplomat | Changemaker",
+      "Future UN. Current student."
+    ],
+    serious: [
+      "MUN Head Delegate | International Relations student | Policy researcher.",
+      "Model UN director | Developing the next generation of global thinkers.",
+      "Passionate about diplomacy, international law & sustainable development.",
+      "MUN enthusiast | Public speaker | Committed to dialogue over division.",
+      "International affairs student | MUN circuit veteran | Policy analyst."
+    ]
+  },
+  aesthetic: {
+    confident: [
+      "creating my own sunshine ☀️ | visuals & vibes | photos that feel like a mood",
+      "soft life curator 🌸 | aesthetic content | living slowly & intentionally",
+      "I curate feelings, not just pictures. ✨ | aesthetic creator",
+      "the type of person your mood board wants to be 🤍 | content creator",
+      "building a world that looks like my favorite song 🎵✨"
+    ],
+    playful: [
+      "accidentally turned my life into a pinterest board 🤷🌸",
+      "soft aesthetic, chaotic brain ✨😂 | creating pretty things",
+      "aesthetics, coffee & pretending I have it all figured out ☕🌷",
+      "my whole personality is my color palette 🎨✨",
+      "romanticizing every single moment like it's a movie 🎬🌸"
+    ],
+    minimal: [
+      "aesthetic content · slow living",
+      "soft visuals 🤍 · creative soul",
+      "beauty in the everyday ✨",
+      "creating calm · sharing softness",
+      "curated life · curated feed"
+    ],
+    serious: [
+      "Visual content creator | Focused on intentional, aesthetic storytelling.",
+      "Lifestyle curator | Photography & visual art | Inspired by everyday beauty.",
+      "Creating content that evokes emotion and inspires slower living.",
+      "Photographer & creator | Minimalist aesthetic | Thoughtful visuals.",
+      "Visual artist | Dedicated to crafting authentic, mood-driven content."
+    ]
+  },
+  business: {
+    confident: [
+      "Founder & CEO 🚀 | Turning ideas into companies | Building what didn't exist",
+      "Entrepreneur. Builder. Disruptor. 💼 | Scaling ideas into impact",
+      "I don't follow market trends. I set them. 📈 | Business strategist",
+      "Building businesses. Mentoring founders. Creating legacies. 🔥",
+      "7-figure entrepreneur sharing what actually works. 💡 | No fluff."
+    ],
+    playful: [
+      "CEO of my own chaos 😅💼 | building something great between meetings",
+      "Entrepreneur by day, overthinker by night 🌙📊 | love what I do",
+      "My hustle has a hustle 💪😂 | startup life | sharing the realness",
+      "Started broke, staying humble 🤞 | business builder | sharing lessons",
+      "Accidentally became a founder. Accidentally loving it. 🚀😅"
+    ],
+    minimal: [
+      "Founder · Strategist · Builder",
+      "Building in public 🚀",
+      "Entrepreneur | Sharing the journey",
+      "Vision → execution 💼",
+      "Ideas. Systems. Scale."
+    ],
+    serious: [
+      "Serial entrepreneur | Growth strategy | Helping founders build scalable businesses.",
+      "Business consultant | Revenue optimization | Operations & scaling specialist.",
+      "Founder | Investor | Helping early-stage companies find product-market fit.",
+      "Business strategist with 10+ years helping brands grow profitably.",
+      "Startup advisor | Ex-operator | Writing about what founders get wrong."
+    ]
+  },
+  student: {
+    confident: [
+      "Student by day, dreamer by night ✨ | Future [your field here] | Building myself",
+      "Studying hard, living fully 📚 | Every exam is one step closer 🎓",
+      "Not just a student. An architect of my own future. 🔥📖",
+      "GPA and ambition both on 4.0 energy 💪📚 | future [profession]",
+      "Learning loudly. Growing daily. 🌱 | Student creator"
+    ],
+    playful: [
+      "Professional procrastinator turned straight-A student 🤓😂 | somehow thriving",
+      "My bag is heavy because I carry both books and ambitions 📚😅",
+      "Running on caffeine and deadlines ☕📖 | student life is wild",
+      "Studying [major] but my passion is avoiding studying 😂 | student vibes",
+      "Midterms? Never heard of her. 🤡📚 | surviving college"
+    ],
+    minimal: [
+      "Student · Learning daily · Growing",
+      "📚 Studying [your field]",
+      "Student life · big dreams",
+      "Future [profession] in the making",
+      "Class of [year] · building the future"
+    ],
+    serious: [
+      "Undergraduate researcher | [Field] student | Committed to lifelong learning.",
+      "Student | Internship seeker | Passionate about [your field] and innovation.",
+      "Academic with a vision | Studying [major] | Future [career path].",
+      "Dean's list student | Research assistant | Aiming for graduate studies.",
+      "Finance/CS/Law student (edit) | Building skills every semester."
+    ]
+  },
+  travel: {
+    confident: [
+      "The world is my office 🌍✈️ | 40+ countries | Travel photographer & writer",
+      "Passport full. Heart fuller. ✈️🌏 | Sharing the world one post at a time",
+      "I don't travel to escape life. I travel to live it. 🌅 | Full-time traveler",
+      "Solo travel advocate 🌍 | Proving the world is safer than the news says",
+      "Collecting moments, not things. ✈️💫 | Travel creator | Tips & inspiration"
+    ],
+    playful: [
+      "Professionally lost around the world 🗺️😂 | travel & stories",
+      "My suitcase has more stamps than my passport 😅✈️ | travel addict",
+      "I speak fluent 'where's my flight' 😭✈️ | chaotic traveler",
+      "Overcame fear of flying. Now I can't stop flying. ✈️🌍 | travel content",
+      "Turns out the world is huge and I'm obsessed with all of it 🌏✨"
+    ],
+    minimal: [
+      "Traveler · Storyteller · Explorer 🌍",
+      "Nomadic by nature ✈️",
+      "Travel · Photography · Freedom",
+      "Always somewhere new 🗺️",
+      "Wandering intentionally ✨"
+    ],
+    serious: [
+      "Travel journalist & photographer | Authentic stories from 50+ countries.",
+      "Sustainable travel advocate | Responsible tourism content creator.",
+      "Long-term traveler | Budget travel expert | Helping you see more for less.",
+      "Travel content creator | Destination guides | Honest recommendations.",
+      "Digital nomad | Remote work & travel | Building a life with freedom."
+    ]
+  },
+  art: {
+    confident: [
+      "Artist & designer 🎨 | Creating work that makes people feel something",
+      "Visual storyteller 🖤 | My art speaks what words cannot | Commissions open",
+      "I don't make art to impress. I make it to express. 🎨✨",
+      "Designer with a painter's soul 🖌️ | Studio artist | Bold visuals",
+      "Art is my language. The canvas is my voice. 🎨 | Designer & illustrator"
+    ],
+    playful: [
+      "Professional doodler who somehow turned it into a career 🎨😂",
+      "I put the 'art' in 'barely sleeping' 😅🎨 | creating constantly",
+      "My sketchbook has seen things 😌🖌️ | sharing it all here",
+      "Art school survivor & proud 🎓🎨 | now doing things my way",
+      "Covered in paint. At peace. 🎨✌️ | artist life"
+    ],
+    minimal: [
+      "Artist · Designer · Creator 🎨",
+      "Art & design | Creating daily",
+      "Visual artist 🖌️",
+      "Illustrator · Visual thinker",
+      "Making things · sharing things"
+    ],
+    serious: [
+      "Freelance illustrator & graphic designer | Visual identity & brand work.",
+      "Contemporary artist | Oil & digital | Exploring identity and space.",
+      "Art director & visual designer | Creating meaningful brand experiences.",
+      "Illustrator | Editorial & commercial work | Open to collaborations.",
+      "Fine artist & designer | Exhibitions, commissions & creative direction."
+    ]
+  },
+  food: {
+    confident: [
+      "Home cook turned food creator 🍽️ | Recipes that actually taste incredible",
+      "Food is my love language 🍝 | Recipe developer | Restaurant reviews",
+      "I cook. I eat. I share. Repeat. 🍳✨ | Food & lifestyle creator",
+      "Turning simple ingredients into unforgettable meals 🌿🍽️ | Food blogger",
+      "Food creator & recipe developer 🍴 | Making cooking approachable & delicious"
+    ],
+    playful: [
+      "I'm just here for the food. No shame. 🍕😂 | food content every day",
+      "Professional eater (unofficial title) 🍔😅 | sharing every good bite",
+      "My search history is 90% recipes 😂🍳 | obsessed with good food",
+      "Feeding my followers vicariously 🤤🍝 | food content daily",
+      "Diet? I don't know her. 😂🍕 | food & happiness"
+    ],
+    minimal: [
+      "Food creator · Home cook · Recipes 🍽️",
+      "Cook. Eat. Share. 🌿",
+      "Recipes · Food photography",
+      "Food lover · Kitchen creator",
+      "Making good food 🍳"
+    ],
+    serious: [
+      "Recipe developer & food photographer | Seasonal, approachable cooking.",
+      "Culinary creator | Restaurant critic | Sharing food culture & craft.",
+      "Food & beverage content creator | Partnerships & collaborations open.",
+      "Professional chef turned digital food creator | Recipes & techniques.",
+      "Food stylist & photographer | Creating beautiful, edible content."
+    ]
+  },
+  tech: {
+    confident: [
+      "Software engineer 👨‍💻 | Building things that matter | Open source contributor",
+      "Developer by passion, not just profession 💻 | Shipping code daily",
+      "I turn coffee into code ☕💻 | Senior dev | Sharing what I learn",
+      "Tech creator & software engineer 🚀 | Making complex things simple",
+      "Code. Ship. Iterate. 💻🔁 | Developer | Building in public"
+    ],
+    playful: [
+      "Professional bug introducer 🐛😂 | pretending to be a senior dev",
+      "My code works and I don't know why 😭💻 | developer content",
+      "Stack Overflow lurker turned content creator 😂💻 | tech tips",
+      "Ctrl+Z is my best friend 😅👨‍💻 | dev life content",
+      "Writing code by day, debugging at 3am by night 🌙💻 | relatable dev"
+    ],
+    minimal: [
+      "Developer · Builder · Creator 💻",
+      "Software engineer | Building daily",
+      "Code. Learn. Ship. 🚀",
+      "Full-stack developer · sharing learnings",
+      "Tech creator · dev tips"
+    ],
+    serious: [
+      "Senior software engineer | Full-stack development | Writing about clean code.",
+      "DevRel engineer | Open source | Technical content creator.",
+      "Software architect | System design | Building scalable, reliable systems.",
+      "Engineering manager | Team leadership | Writing about tech & careers.",
+      "ML engineer & researcher | AI/ML content | Making AI accessible."
+    ]
+  },
+  music: {
+    confident: [
+      "Music producer & artist 🎵 | Turning sounds into emotions | New music always",
+      "I make music that makes you feel things 🎶 | Artist | Producer | Dreamer",
+      "The studio is my home 🎸🎧 | musician | new projects always in the works",
+      "Melodies in my head, music on your feed 🎵 | independent artist",
+      "Creating soundscapes for souls who feel deeply 🎶✨ | Music creator"
+    ],
+    playful: [
+      "Musician who talks about music more than making it 😂🎵 | content & bts",
+      "My neighbors now know all my songs 😅🎸 | musician life",
+      "3am music sessions hit different 🌙🎧 | always creating",
+      "Started singing in the shower, somehow ended up here 😂🎤",
+      "Professional audio dork 🎚️😂 | music production nerd"
+    ],
+    minimal: [
+      "Musician · Producer · Artist 🎵",
+      "Making music 🎶",
+      "Artist | Music & stories",
+      "Sound creator · independent artist",
+      "Music. Always. 🎧"
+    ],
+    serious: [
+      "Independent recording artist | Singer-songwriter | Available for sessions.",
+      "Music producer & audio engineer | Mixing, mastering & original production.",
+      "Classically trained musician | Contemporary composer | Collaborations open.",
+      "Multi-genre artist & producer | Releasing consistently | Music is everything.",
+      "Session guitarist & music creator | Studio work & live performances."
+    ]
+  }
+};
+
+async function generateBios() {
+  const niche = document.getElementById('bio-niche').value;
+  const tone  = document.getElementById('bio-tone').value;
+  const out   = document.getElementById('bio-output');
+  const key   = getApiKey();
+
+  if (!key) {
+    // fallback to static
+    const pool  = BIO_DATA[niche]?.[tone] || BIO_DATA[niche]?.confident || [];
+    const items = pick(pool, Math.min(4, pool.length));
+    if (!items.length) { out.innerHTML = '<div class="empty-state">No bios available.</div>'; return; }
+    renderBios(items);
+    showKeyBanner();
+    return;
+  }
+
+  out.innerHTML = `<div class="ai-loading"><div class="ai-spinner"></div>AI is crafting your bios…</div>`;
+
+  const prompt = `Generate exactly 4 Instagram bios for niche: "${niche}", tone: "${tone}".
+Rules:
+- Each bio must be 1–3 lines max, punchy and scroll-stopping
+- Use relevant emojis naturally (not forced)
+- Make them feel real and human, not AI-generated
+- Vary the structure across the 4 bios
+- Return ONLY a JSON array of 4 strings, nothing else. Example: ["bio1","bio2","bio3","bio4"]`;
+
+  try {
+    const res = await claudeAPI(prompt);
+    const clean = res.replace(/```json|```/g,'').trim();
+    const bios = JSON.parse(clean);
+    renderBios(Array.isArray(bios) ? bios : bios.slice(0,4));
+  } catch(e) {
+    // fallback
+    const pool  = BIO_DATA[niche]?.[tone] || BIO_DATA[niche]?.confident || [];
+    renderBios(pick(pool, 4));
+    out.insertAdjacentHTML('afterbegin','<div style="color:var(--text3);font-size:12px;margin-bottom:8px;">⚠ AI unavailable — showing saved bios</div>');
+  }
+}
+
+function renderBios(items) {
+  const out = document.getElementById('bio-output');
+  out.innerHTML = items.map((bio,i) => `
+    <div class="bio-item" style="animation-delay:${i*70}ms">
+      <p>${bio}</p>
+      <div class="bio-item-footer">
+        <button class="btn btn-copy" onclick="copyText(\`${''}\`, this)" data-text="${encodeURIComponent(bio)}">Copy</button>
+      </div>
+    </div>`).join('');
+  // fix copy buttons
+  out.querySelectorAll('[data-text]').forEach(btn => {
+    btn.onclick = () => copyText(decodeURIComponent(btn.dataset.text), btn);
+  });
+}
+
+/* ──────────────────────────────────────
+   4. CAPTION GENERATOR
+────────────────────────────────────── */
+const CAP_TEMPLATES = {
+  inspired: [
+    "[topic] taught me that the best view comes after the hardest climb. ✨",
+    "Not every day is easy. But every day is worth it. 🌅 [topic]",
+    "Grateful for every step of this journey. 🌱 [topic]",
+    "This moment? This feeling? This is exactly why. ✨ [topic]",
+    "Small steps, big dreams. The [topic] era is just beginning. 🔥",
+    "If [topic] has taught me anything, it's that consistency beats perfection. 💪",
+    "Chasing the feeling that [topic] gives me every single day. 🌅"
+  ],
+  funny: [
+    "Me pretending [topic] was my idea all along 😂✨",
+    "Nobody: ... Me: *obsessed with [topic]* 😅",
+    "If loving [topic] is wrong, I don't want to be right. 😂",
+    "My therapist: what do you do for fun? Me: [topic] My therapist: 😶",
+    "[topic] found me in my villain era and I'm staying. 😈😂",
+    "Tried to be normal. Ended up doing [topic] again. No regrets. 😂",
+    "POV: You're my friends listening to me talk about [topic] for the 100th time 💀"
+  ],
+  deep: [
+    "There's something about [topic] that reminds me how alive I am. 🌊",
+    "[topic] doesn't ask who you were. Only who you're becoming. 🖤",
+    "In a world of noise, [topic] is my silence. ✨",
+    "Every time I come back to [topic], I leave a little different. 🌿",
+    "Some things are unexplainable. [topic] is one of them. 🌌",
+    "The version of me that [topic] is building — she's unstoppable. 🌙",
+    "Maybe [topic] was never the destination. Maybe it was always the point. ✨"
+  ],
+  aesthetic: [
+    "soft [topic] hours ☁️🤍",
+    "[topic] and the feeling of everything being exactly right 🌸",
+    "the kind of [topic] that feels like your favorite song 🎵✨",
+    "moodboard: [topic], golden light, and that feeling 🌅",
+    "curating a life that feels like [topic] 🌷🤍",
+    "[topic] the way the light hits at this hour ✨ soft and golden",
+    "not a photo of [topic]. a feeling. 🌸✨"
+  ],
+  hype: [
+    "IT'S GIVING [topic] AND I'M OBSESSED 🔥💥",
+    "[topic] ERA. WE ARE SO BACK. 🚀🔥",
+    "LOOK AT [topic] EATING AND LEAVING NO CRUMBS 🔥💅",
+    "No skip zone. [topic] is immaculate. Period. 🔥",
+    "[topic] is my villain origin story and I'm thriving 😈🔥",
+    "Let them watch. [topic] is doing numbers. 📈🔥",
+    "[topic]? UNDEFEATED. Never lost. 💥👑"
+  ]
+};
+
+async function generateCaptions() {
+  const topic = document.getElementById('cap-topic').value.trim() || 'this moment';
+  const vibe  = document.getElementById('cap-vibe').value;
+  const out   = document.getElementById('cap-output');
+  const key   = getApiKey();
+
+  if (!key) {
+    const pool  = CAP_TEMPLATES[vibe] || CAP_TEMPLATES.inspired;
+    const items = pick(pool, 3).map(t => t.replace(/\[topic\]/g, topic));
+    renderCaptions(items);
+    showKeyBanner();
+    return;
+  }
+
+  out.innerHTML = `<div class="ai-loading"><div class="ai-spinner"></div>AI is writing your captions…</div>`;
+
+  const prompt = `Write exactly 3 Instagram captions about: "${topic}", vibe: "${vibe}".
+Rules:
+- Each caption should feel authentic and human
+- Use emojis naturally
+- ${vibe === 'funny' ? 'Be genuinely funny and relatable, use Gen Z humor' : ''}
+- ${vibe === 'aesthetic' ? 'Make them soft, minimal, poetic — lowercase preferred' : ''}
+- ${vibe === 'deep' ? 'Make them thought-provoking and emotionally resonant' : ''}
+- ${vibe === 'hype' ? 'Make them energetic, loud, use caps for emphasis' : ''}
+- ${vibe === 'inspired' ? 'Make them motivational but not cliché' : ''}
+- Vary the length and structure across the 3 captions
+- Return ONLY a JSON array of 3 strings. Example: ["caption1","caption2","caption3"]`;
+
+  try {
+    const res = await claudeAPI(prompt);
+    const clean = res.replace(/```json|```/g,'').trim();
+    const captions = JSON.parse(clean);
+    renderCaptions(Array.isArray(captions) ? captions.slice(0,3) : captions);
+  } catch(e) {
+    const pool  = CAP_TEMPLATES[vibe] || CAP_TEMPLATES.inspired;
+    const items = pick(pool, 3).map(t => t.replace(/\[topic\]/g, topic));
+    renderCaptions(items);
+    out.insertAdjacentHTML('afterbegin','<div style="color:var(--text3);font-size:12px;margin-bottom:8px;">⚠ AI unavailable — showing saved captions</div>');
+  }
+}
+
+function renderCaptions(items) {
+  const out = document.getElementById('cap-output');
+  out.innerHTML = items.map((cap,i) => `
+    <div class="bio-item" style="animation-delay:${i*70}ms">
+      <p>${cap}</p>
+      <div class="bio-item-footer">
+        <button class="btn btn-copy" data-text="${encodeURIComponent(cap)}">Copy</button>
+      </div>
+    </div>`).join('');
+  out.querySelectorAll('[data-text]').forEach(btn => {
+    btn.onclick = () => copyText(decodeURIComponent(btn.dataset.text), btn);
+  });
+}
+
+/* ──────────────────────────────────────
+   5. HASHTAG GENERATOR
+────────────────────────────────────── */
+const HT_BANK = {
+  fitness:     ['#fitness','#gym','#workout','#fitfam','#health','#motivation','#fitlife','#training','#bodybuilding','#cardio','#lifting','#gains','#healthylifestyle','#personaltrainer','#sweat','#fitnessmotivation','#weightlifting','#athleisure','#fitnessjourney','#legday','#pushday','#pullday','#strengthtraining','#activewear','#gymlife'],
+  photography: ['#photography','#photo','#photographer','#portrait','#landscape','#streetphotography','#travel','#nature','#golden hour','#lightroom','#canon','#nikon','#visualsofearth','#shootfilm','#analog','#35mm','#editoftheday','#photooftheday','#mobilephotography','#composition','#bokeh','#fineart','#blackandwhite','#documentaryphotography','#photographylovers'],
+  fashion:     ['#fashion','#style','#ootd','#outfit','#streetstyle','#trending','#fashionblogger','#styleinspo','#lookbook','#fashionista','#instafashion','#wiwt','#fashionstyle','#aesthetics','#minimal','#chic','#modestfashion','#streetwear','#fashionweek','#stylist','#vintage','#thrifted','#outfitinspo','#fashionphotography','#editorial'],
+  food:        ['#food','#foodphotography','#foodie','#instafood','#recipe','#cooking','#homecook','#baking','#yummy','#foodblogger','#delicious','#eats','#foodlovers','#eat','#kitchen','#mealprep','#healthyfood','#cleaneating','#foodstagram','#plantbased','#vegan','#glutenfree','#dessert','#brunch','#homemade'],
+  travel:      ['#travel','#wanderlust','#travelgram','#explore','#adventure','#travelblogger','#instatravel','#photography','#nature','#vacation','#trip','#world','#traveler','#holiday','#backpacker','#roadtrip','#solo travel','#digitalnomad','#travelphoto','#globetrotter','#bucketlist','#paradise','#travelinspiration','#culturalexchange','#sustainable travel'],
+  business:    ['#business','#entrepreneur','#startup','#success','#mindset','#motivation','#hustle','#grind','#leadership','#marketing','#branding','#growthhacking','#businesstips','#smallbusiness','#ecommerce','#digitalmarketing','#contentmarketing','#buildingpublicly','#founder','#vc','#saas','#b2b','#sales','#productivity','#sidehustle'],
+  tech:        ['#tech','#coding','#developer','#programming','#software','#javascript','#python','#webdev','#ux','#ui','#design','#devlife','#100daysofcode','#opensource','#github','#ai','#machinelearning','#cybersecurity','#devops','#cloud','#data','#frontend','#backend','#fullstack','#techtwitter'],
+  music:       ['#music','#musician','#producer','#newmusic','#hiphop','#rnb','#pop','#indiemusic','#songwriting','#studio','#beats','#recordingartist','#musicproducer','#guitar','#piano','#vocals','#mixtape','#album','#singleout','#soundcloud','#spotify','#musicvideo','#livemusic','#unsigned','#independent'],
+  art:         ['#art','#artwork','#artist','#illustration','#design','#drawing','#painting','#digitalart','#sketchbook','#creative','#instaart','#artofinstagram','#contemporaryart','#abstract','#fineart','#artdaily','#artcollector','#gallerywall','#artcommunity','#procreate','#graphicdesign','#visualart','#conceptart','#artstudio','#artprocess'],
+  lifestyle:   ['#lifestyle','#daily','#life','#aesthetic','#vibes','#selfcare','#wellness','#mindfulness','#morningroutine','#dayinmylife','#contentcreator','#relatable','#reallife','#slowliving','#minimalism','#livingmybestlife','#hygge','#cozyliving','#homeaesthetic','#mentalhealth','#selflove','#personalgrowth','#positive','#gratitude','#intentional'],
+  mun:         ['#MUN','#modelun','#muncircuit','#internationrelations','#diplomacy','#debate','#publicpolicy','#globalaffairs','#bestdelegate','#conference','#model','#un','#student','#leadership','#geopolitics','#humanrights','#peacebuilding','#sustainability','#SDGs','#studentdiplomacy','#munlife','#resolutions','#committee','#crisis','#moderatedcaucus'],
+  default:     ['#instagood','#photooftheday','#beautiful','#happy','#love','#instadaily','#follow','#likeforlikes','#trending','#viral','#explore','#repost','#content','#creator','#lifestyle','#aesthetic','#vibes','#goals','#inspiration','#mood','#daily','#life','#amazing','#blessed','#positive']
+};
+
+async function generateHashtags() {
+  const niche    = document.getElementById('ht-niche').value.trim();
+  const platform = document.getElementById('ht-platform').value;
+  const out      = document.getElementById('ht-output');
+  const key      = getApiKey();
+
+  if (!key) {
+    // fallback
+    const nicheKey = niche.toLowerCase();
+    let pool = HT_BANK[nicheKey] || HT_BANK.default;
+    if (!HT_BANK[nicheKey]) {
+      for (const k of Object.keys(HT_BANK)) {
+        if (nicheKey.includes(k) || k.includes(nicheKey)) { pool = HT_BANK[k]; break; }
+      }
+    }
+    const count = platform === 'twitter' ? 5 : 20;
+    const tags = pick(pool, Math.min(count, pool.length));
+    renderHashtags(tags);
+    showKeyBanner();
+    return;
+  }
+
+  if (!niche) { out.innerHTML = '<div class="empty-state"><div class="empty-icon">#</div>Enter a niche above first</div>'; return; }
+
+  out.innerHTML = `<div class="ai-loading"><div class="ai-spinner"></div>AI is researching the best hashtags…</div>`;
+
+  const count = platform === 'twitter' ? 6 : 20;
+  const prompt = `Generate exactly ${count} trending and effective hashtags for the niche: "${niche}" on ${platform}.
+Rules:
+- Mix of popular (high reach) and niche-specific (high engagement) hashtags
+- All must start with #
+- No spaces inside hashtags
+- Make them relevant and actually used by real creators
+- For Instagram: include a mix of sizes (mega, mid, small niche)
+- For TikTok: focus on trending and viral potential tags
+- For Twitter: use concise, trending tags
+- Return ONLY a JSON array of ${count} hashtag strings. Example: ["#tag1","#tag2"]`;
+
+  try {
+    const res = await claudeAPI(prompt);
+    const clean = res.replace(/```json|```/g,'').trim();
+    const tags = JSON.parse(clean);
+    renderHashtags(Array.isArray(tags) ? tags.slice(0, count) : tags);
+  } catch(e) {
+    const nicheKey = niche.toLowerCase();
+    let pool = HT_BANK[nicheKey] || HT_BANK.default;
+    const tags = pick(pool, Math.min(count, pool.length));
+    renderHashtags(tags);
+    out.insertAdjacentHTML('afterbegin','<div style="color:var(--text3);font-size:12px;margin-bottom:8px;">⚠ AI unavailable — showing saved hashtags</div>');
+  }
+}
+
+function renderHashtags(tags) {
+  const out = document.getElementById('ht-output');
+  out.innerHTML = `
+    <div class="hashtag-grid">
+      ${tags.map(t => `<span class="hashtag-pill" onclick="copyHashtag(this, '${t.replace(/'/g,"\\'")}'">${t}</span>`).join('')}
+    </div>
+    <div class="copy-all-row">
+      <button class="btn btn-ghost" style="font-size:13px;" id="copyAllBtn">⧉ Copy All</button>
+    </div>`;
+  document.getElementById('copyAllBtn').onclick = function() {
+    copyText(tags.join(' '), this);
+  };
+}
+
+function copyHashtag(el, tag) {
+  navigator.clipboard.writeText(tag).then(() => {
+    el.classList.add('copied');
+    setTimeout(() => el.classList.remove('copied'), 1500);
+  });
+}
+
+/* ──────────────────────────────────────
+   API KEY MANAGEMENT
+────────────────────────────────────── */
+const API_KEY_STORAGE = 'sk_socialkit';
+
+function getApiKey() {
+  return sessionStorage.getItem(API_KEY_STORAGE) || localStorage.getItem(API_KEY_STORAGE) || '';
+}
+
+function saveApiKey() {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if (!val.startsWith('sk-ant')) {
+    document.getElementById('apiKeyInput').style.borderColor = '#f87171';
+    document.getElementById('apiKeyInput').placeholder = 'Must start with sk-ant-…';
+    setTimeout(() => {
+      document.getElementById('apiKeyInput').style.borderColor = '';
+      document.getElementById('apiKeyInput').placeholder = 'sk-ant-api03-...';
+    }, 2000);
+    return;
+  }
+  localStorage.setItem(API_KEY_STORAGE, val);
+  document.getElementById('apiBanner').classList.add('hidden');
+  showToast('✓ API key saved — AI features unlocked!');
+}
+
+function dismissBanner() {
+  document.getElementById('apiBanner').classList.add('hidden');
+}
+
+function showKeyBanner() {
+  if (!getApiKey()) document.getElementById('apiBanner').classList.remove('hidden');
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = `position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111113;border:1px solid #4ade80;color:#4ade80;padding:10px 20px;border-radius:10px;font-size:13.5px;font-weight:500;z-index:300;box-shadow:0 4px 20px rgba(0,0,0,0.4)`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+async function claudeAPI(prompt) {
+  const key = getApiKey();
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  if (!res.ok) throw new Error(`API error ${res.status}`);
+  const data = await res.json();
+  return data.content.map(b => b.text || '').join('');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (getApiKey()) document.getElementById('apiBanner').classList.add('hidden');
+});
+
+/* ──────────────────────────────────────
+   SCROLL REVEAL
+────────────────────────────────────── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+
+/* ──────────────────────────────────────
+   AUTO-OPEN FIRST CARD
+────────────────────────────────────── */
+document.querySelector('.card').classList.add('open');
+</script>
+</body>
+</html>
