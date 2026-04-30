@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SocialKit — All-in-One Social Media Toolkit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:        #080810;
+      --bg1:       #0e0e1a;
+      --bg2:       #141422;
+      --bg3:       #1c1c2e;
+      --bg4:       #252538;
+      --line:      rgba(255,255,255,0.06);
+      --line2:     rgba(255,255,255,0.12);
+      --t1:        #f0f0fa;
+      --t2:        #9898b8;
+      --t3:        #5a5a78;
+      --a:         #7c6aff;
+      --a2:        #a78bfa;
+      --a3:        rgba(124,106,255,0.15);
+      --a4:        rgba(124,106,255,0.08);
+      --pink:      #f472b6;
+      --cyan:      #22d3ee;
+      --green:     #34d399;
+      --amber:     #fbbf24;
+      --r:         16px;
+      --r2:        12px;
+      --r3:        8px;
+      --ease:      cubic-bezier(.4,0,.2,1);
+      --spring:    cubic-bezier(.34,1.56,.64,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--t1);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* AMBIENT BG */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80vw 60vh at 10% 10%, rgba(124,106,255,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60vw 50vh at 90% 90%, rgba(244,114,182,0.05) 0%, transparent 60%),
+        radial-gradient(ellipse 50vw 40vh at 50% 50%, rgba(34,211,238,0.03) 0%, transparent 60%);
+    }
+
+    /* NOISE TEXTURE */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--t3); }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      height: 60px;
+      background: rgba(8,8,16,0.85);
+      backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px;
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--t1);
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 17px; letter-spacing: -0.3px;
+    }
+
+    .nav-logo-icon {
+      width: 30px; height: 30px;
+      background: linear-gradient(135deg, var(--a), var(--pink));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; color: white;
+      box-shadow: 0 0 16px rgba(124,106,255,0.4);
+    }
+
+    .nav-links {
+      display: flex; gap: 6px; list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--t2);
+      font-size: 13px; font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--r3);
+      transition: all 0.2s var(--ease);
+    }
+
+    .nav-links a:hover {
+      color: var(--t1);
+      background: var(--bg4);
+    }
+
+    .nav-badge {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--t3); font-weight: 400;
+    }
+
+    .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s ease infinite; }
+
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    /* ── HERO ── */
+    .hero {
+      margin-top: 60px;
+      padding: 100px 40px 80px;
+      text-align: center;
+      position: relative; z-index: 1;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--bg3);
+      border: 1px solid var(--line2);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 12px; font-weight: 500; color: var(--a2);
+      letter-spacing: 0.5px; text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(40px, 7vw, 72px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 .gradient {
+      background: linear-gradient(135deg, var(--a2) 0%, var(--pink) 50%, var(--cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 17px;
+      color: var(--t2);
+      max-width: 520px;
+      margin: 0 auto 36px;
+      font-weight: 300;
+      line-height: 1.7;
+    }
+
+    .hero-pills {
+      display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    }
+
+    .pill {
+      display: flex; align-items: center; gap: 6px;
+      padding: 9px 18px;
+      background: var(--bg2);
+      border: 1px solid var(--line2);
+      border-radius: 100px;
+      color: var(--t2); font-size: 13px; font-weight: 500;
+      cursor: pointer; text-decoration: none;
+      transition: all 0.25s var(--ease);
+    }
+
+    .pill:hover {
+      background: var(--a3);
+      border-color: rgba(124,106,255,0.4);
+      color: var(--a2);
+      transform: translateY(-1px);
+    }
+
+    .pill-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: currentColor; opacity: 0.6;
+    }
+
+    /* ── DIVIDER ── */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--line2), transparent);
+      margin: 0 40px;
+      position: relative; z-index: 1;
+    }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 32px 60px;
+      position: relative; z-index: 1;
+    }
+
+    /* ── SECTION ── */
+    .section { margin-bottom: 56px; }
+
+    .section-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--t3);
+      background: var(--bg2); border: 1px solid var(--line);
+      padding: 5px 10px; border-radius: var(--r3);
+    }
+
+    /* ── TOOL CARD ── */
+    .tool-card {
+      background: linear-gradient(145deg, var(--bg1), var(--bg2));
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 32px;
+      position: relative; overflow: hidden;
+      transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+    }
+
+    .tool-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 40% at 50% -10%, rgba(124,106,255,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .tool-card:hover {
+      border-color: var(--line2);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(124,106,255,0.05);
+    }
+
+    .tool-header {
+      display: flex; align-items: flex-start; gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .tool-icon-wrap {
+      width: 46px; height: 46px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--a3), rgba(244,114,182,0.1));
+      border: 1px solid var(--line2);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+
+    .tool-info h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px; font-weight: 700;
+      letter-spacing: -0.3px;
+      margin-bottom: 3px;
+    }
+
+    .tool-info p {
+      font-size: 13px; color: var(--t3); font-weight: 400;
+    }
+
+    /* ── FORM CONTROLS ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    label {
+      display: block;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.8px;
+      text-transform: uppercase; color: var(--t3);
+      margin-bottom: 8px;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--bg3);
+      border: 1px solid var(--line);
+      border-radius: var(--r2);
+      color: var(--t1);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
+    }
+
+    input[type="text"]::placeholder { color: var(--t3); }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: rgba(124,106,255,0.5);
+      box-shadow: 0 0 0 3px rgba(124,106,255,0.1);
+      background: var(--bg4);
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235a5a78' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    /* TOGGLE */
+    .toggle-row {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .toggle-label {
+      font-size: 13px; color: var(--t2); font-weight: 400;
+      letter-spacing: 0; text-transform: none;
+      margin: 0; cursor: pointer;
+    }
+
+    input[type="checkbox"] { display: none; }
+
+    .toggle {
+      width: 40px; height: 22px;
+      background: var(--bg4);
+      border: 1px solid var(--line2);
+      border-radius: 11px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.25s var(--ease);
+      flex-shrink: 0;
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      background: var(--t3);
+      border-radius: 50%;
+      top: 2px; left: 2px;
+      transition: all 0.25s var(--spring);
+    }
+
+    input[type="checkbox"]:checked + .toggle {
+      background: var(--a);
+      border-color: var(--a);
+    }
+
+    input[type="checkbox"]:checked + .toggle::after {
+      left: 20px;
+      background: white;
+    }
+
+    /* SEGMENT CONTROL */
+    .segment {
+      display: flex;
+      background: var(--bg3);
+      border: 1px solid var(--line);
+      border-radius: var(--r2);
+      padding: 3px;
+      gap: 2px;
+      margin-bottom: 20px;
+    }
+
+    .segment-btn {
+      flex: 1;
+      padding: 8px 12px;
+      background: transparent;
+      border: none;
+      border-radius: 9px;
+      color: var(--t3);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+
+    .segment-btn.active {
+      background: var(--bg4);
+      color: var(--t1);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 22px;
+      background: linear-gradient(135deg, var(--a), #6d5ce6);
+      color: white;
+      border: none; border-radius: var(--r2);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s var(--ease);
+      position: relative; overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(124,106,255,0.35);
+    }
+
+    .btn:hover::before { opacity: 1; }
+    .btn:active { transform: translateY(0); }
+
+    .btn-ghost {
+      background: var(--bg3);
+      border: 1px solid var(--line2);
+      color: var(--t2);
+      box-shadow: none;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg4);
+      color: var(--t1);
+      box-shadow: none;
+    }
+
+    /* ── COPY BUTTON ── */
+    .copy-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 12px;
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: var(--r3);
+      color: var(--t3); font-family: 'DM Sans', sans-serif;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;
+      cursor: pointer; white-space: nowrap;
+      transition: all 0.2s var(--ease);
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--a2);
+      color: var(--a2);
+      background: var(--a4);
+    }
+
+    .copy-btn.copied {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(52,211,153,0.1);
+    }
+
+    /* ── OUTPUT: LIST ── */
+    .output-area { margin-top: 24px; }
+
+    .output-list {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .output-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--bg3);
+      border: 1px solid var(--line);
+      border-radius: var(--r2);
+      padding: 13px 16px;
+      transition: all 0.2s var(--ease);
+      animation: slideUp 0.3s var(--ease) both;
+    }
+
+    .output-item:hover {
+      border-color: var(--line2);
+      background: var(--bg4);
+    }
+
+    .output-item-text {
+      font-size: 14px; color: var(--t1);
+      flex: 1; line-height: 1.5;
+    }
+
+    .output-item-text.mono {
+      font-family: 'Courier New', monospace;
+      font-size: 13px; letter-spacing: 0.3px;
+      color: var(--a2);
+    }
+
+    /* ── OUTPUT: GRID ── */
+    .output-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .output-card {
+      background: var(--bg3);
+      border: 1px solid var(--line);
+      border-radius: var(--r2);
+      padding: 16px;
+      transition: all 0.2s var(--ease);
+      animation: slideUp 0.3s var(--ease) both;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .output-card:hover {
+      border-color: rgba(124,106,255,0.3);
+      background: var(--bg4);
+    }
+
+    .card-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--t3);
+    }
+
+    .card-text {
+      font-size: 15px; color: var(--t1); line-height: 1.5;
+      flex: 1;
+      font-family: 'Segoe UI Symbol', 'Arial Unicode MS', 'Noto Sans Symbols', 'DM Sans', sans-serif;
+      word-break: break-word;
+    }
+
+    /* ── HASHTAG PILLS ── */
+    .hashtag-wrap {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .hashtag {
+      display: inline-flex; align-items: center;
+      background: var(--a4);
+      border: 1px solid rgba(124,106,255,0.2);
+      color: var(--a2);
+      padding: 6px 12px;
+      border-radius: 100px;
+      font-size: 13px; font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+      animation: fadeIn 0.3s var(--ease) both;
+    }
+
+    .hashtag:hover {
+      background: rgba(124,106,255,0.2);
+      border-color: rgba(124,106,255,0.5);
+      transform: translateY(-1px);
+    }
+
+    .hashtag.copied {
+      background: rgba(52,211,153,0.1);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 44px 24px;
+      color: var(--t3);
+      border: 1px dashed var(--line2);
+      border-radius: var(--r2);
+    }
+
+    .empty-icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    .empty-state p { font-size: 14px; }
+
+    /* ── LOADING ── */
+    .loader {
+      display: flex; align-items: center; gap: 10px;
+      color: var(--t3); font-size: 14px;
+      padding: 20px 0;
+    }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid var(--bg4);
+      border-top-color: var(--a);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--bg4);
+      border: 1px solid var(--line2);
+      border-radius: var(--r2);
+      padding: 10px 20px;
+      font-size: 13px; font-weight: 500; color: var(--t1);
+      z-index: 9999;
+      opacity: 0;
+      transition: all 0.3s var(--spring);
+      pointer-events: none;
+      display: flex; align-items: center; gap: 8px;
+      white-space: nowrap;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 40px;
+      color: var(--t3);
+      font-size: 13px;
+      border-top: 1px solid var(--line);
+      position: relative; z-index: 1;
+    }
+
+    footer a { color: var(--a2); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* ── UTILITY ── */
+    .row {
+      display: flex; gap: 12px; align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .row > * { flex: 1; }
+
+    .mt-4 { margin-top: 16px; }
+    .mb-0 { margin-bottom: 0; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 0 16px; }
+      .nav-links, .nav-badge { display: none; }
+      .hero { padding: 80px 20px 60px; }
+      main { padding: 20px 16px 40px; }
+      .tool-card { padding: 20px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .output-grid { grid-template-columns: 1fr; }
+      .row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast">✓ Copied to clipboard</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon">✦</div>
+    SocialKit
+  </a>
+  <ul class="nav-links">
+    <li><a href="#usernames">Usernames</a></li>
+    <li><a href="#fonts">Fonts</a></li>
+    <li><a href="#bios">Bios</a></li>
+    <li><a href="#captions">Captions</a></li>
+    <li><a href="#hashtags">Hashtags</a></li>
+  </ul>
+  <div class="nav-badge">
+    <span class="nav-dot"></span>
+    All tools free
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">✦ Social Media Toolkit</div>
+  <h1>Build your<br><span class="gradient">social presence</span></h1>
+  <p class="hero-sub">Usernames, fonts, bios, captions & hashtags — everything you need to stand out online, in one place.</p>
+  <div class="hero-pills">
+    <a href="#usernames" class="pill"><span class="pill-dot"></span>@ Usernames</a>
+    <a href="#fonts" class="pill"><span class="pill-dot"></span>Ａ Fonts</a>
+    <a href="#bios" class="pill"><span class="pill-dot"></span>✍ Bios</a>
+    <a href="#captions" class="pill"><span class="pill-dot"></span>💬 Captions</a>
+    <a href="#hashtags" class="pill"><span class="pill-dot"></span># Hashtags</a>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<main>
+
+  <!-- ① USERNAME GENERATOR -->
+  <section class="section" id="usernames">
+    <div class="section-header">
+      <span class="section-tag">01 · Username</span>
+    </div>
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon-wrap">@</div>
+        <div class="tool-info">
+          <h2>Username Generator</h2>
+          <p>Create 10 unique, meaningful usernames based on your name & style</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="un-name" placeholder="e.g., Zain, Sarah, Alex" autocomplete="off">
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Style</label>
+          <select id="un-style">
+            <option value="aesthetic">✨ Aesthetic</option>
+            <option value="gaming">🎮 Gaming</option>
+            <option value="professional">💼 Professional</option>
+            <option value="minimal">◻ Minimal</option>
+            <option value="mun">🌍 MUN / Debate</option>
+            <option value="luxury">💎 Luxury</option>
+            <option value="tech">⚡ Tech</option>
+            <option value="influencer">🌟 Influencer</option>
+          </select>
+        </div>
+        <div>
+          <label>Length</label>
+          <select id="un-length">
+            <option value="short">Short (under 8)</option>
+            <option value="medium" selected>Medium (8–14)</option>
+            <option value="long">Long (14+)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <input type="checkbox" id="un-numbers">
+        <label for="un-numbers" class="toggle"></label>
+        <label for="un-numbers" class="toggle-label">Include numbers</label>
+      </div>
+
+      <button class="btn" onclick="generateUsernames()">
+        <span>Generate Usernames</span>
+        <span>→</span>
+      </button>
+
+      <div class="output-area" id="un-output">
+        <div class="empty-state">
+          <div class="empty-icon">@</div>
+          <p>Enter your name and pick a style to generate usernames</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② FONT GENERATOR -->
+  <section class="section" id="fonts">
+    <div class="section-header">
+      <span class="section-tag">02 · Fonts</span>
+    </div>
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon-wrap">𝔄</div>
+        <div class="tool-info">
+          <h2>Unicode Font Generator</h2>
+          <p>Transform your text into 20+ unique Unicode styles instantly</p>
+        </div>
+      </div>
+
+      <div class="form-group mb-0">
+        <label>Your Text</label>
+        <input type="text" id="font-input" placeholder="Type anything to see it transformed…" oninput="generateFonts()" autocomplete="off">
+      </div>
+
+      <div class="output-area" id="font-output">
+        <div class="empty-state">
+          <div class="empty-icon">Ａ</div>
+          <p>Start typing above to preview all font styles</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ BIO GENERATOR -->
+  <section class="section" id="bios">
+    <div class="section-header">
+      <span class="section-tag">03 · Bio</span>
+    </div>
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon-wrap">✍</div>
+        <div class="tool-info">
+          <h2>Bio Generator</h2>
+          <p>Short, punchy bios tailored to your niche and personality</p>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Niche</label>
+          <select id="bio-niche">
+            <option value="student">📚 Student</option>
+            <option value="mun">🌍 MUN / Debate</option>
+            <option value="business">💼 Business</option>
+            <option value="entrepreneur">🚀 Entrepreneur</option>
+            <option value="fitness">💪 Fitness</option>
+            <option value="aesthetic">🌸 Aesthetic</option>
+            <option value="influencer">🌟 Influencer</option>
+            <option value="tech">⚡ Tech / Dev</option>
+            <option value="developer">👨‍💻 Developer</option>
+            <option value="crypto">₿ Crypto</option>
+            <option value="motivation">🔥 Motivation</option>
+            <option value="study">📖 Study</option>
+            <option value="fashion">👗 Fashion</option>
+            <option value="travel">✈️ Travel</option>
+            <option value="photography">📷 Photography</option>
+            <option value="gaming">🎮 Gaming</option>
+            <option value="personal_brand">🎯 Personal Brand</option>
+            <option value="luxury">💎 Luxury</option>
+            <option value="mindset">🧠 Mindset</option>
+            <option value="productivity">⏱️ Productivity</option>
+          </select>
+        </div>
+        <div>
+          <label>Tone</label>
+          <select id="bio-tone">
+            <option value="professional">Professional</option>
+            <option value="aesthetic">Aesthetic</option>
+            <option value="funny">Funny</option>
+            <option value="savage">Savage</option>
+            <option value="motivational">Motivational</option>
+            <option value="minimal">Minimal</option>
+            <option value="luxury">Luxury</option>
+            <option value="confident">Confident</option>
+            <option value="humble">Humble</option>
+            <option value="mysterious">Mysterious</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn" onclick="generateBios()">
+        <span>Generate Bios</span>
+        <span>→</span>
+      </button>
+
+      <div class="output-area" id="bio-output">
+        <div class="empty-state">
+          <div class="empty-icon">✍</div>
+          <p>Select your niche and tone to generate bios</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ CAPTION GENERATOR -->
+  <section class="section" id="captions">
+    <div class="section-header">
+      <span class="section-tag">04 · Captions</span>
+    </div>
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon-wrap">💬</div>
+        <div class="tool-info">
+          <h2>Caption Generator</h2>
+          <p>Post-ready captions with personality — no cringe, just fire</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Mood / Vibe</label>
+        <select id="cap-vibe">
+          <option value="chill">😌 Chill</option>
+          <option value="savage">😤 Savage</option>
+          <option value="romantic">🌹 Romantic</option>
+          <option value="aesthetic">✨ Aesthetic</option>
+          <option value="motivational">🔥 Motivational</option>
+          <option value="confident">💪 Confident</option>
+          <option value="sad">🌧 Sad</option>
+          <option value="mysterious">🌙 Mysterious</option>
+          <option value="funny">😂 Funny</option>
+          <option value="luxury">💎 Luxury</option>
+          <option value="hustle">🚀 Hustle</option>
+          <option value="late_night">🌃 Late Night</option>
+          <option value="success">🏆 Success</option>
+          <option value="calm">🍃 Calm</option>
+          <option value="gym">🏋️ Gym</option>
+        </select>
+      </div>
+
+      <button class="btn" onclick="generateCaptions()">
+        <span>Generate Captions</span>
+        <span>→</span>
+      </button>
+
+      <div class="output-area" id="cap-output">
+        <div class="empty-state">
+          <div class="empty-icon">💬</div>
+          <p>Pick a vibe to generate 8 captions</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ HASHTAG GENERATOR -->
+  <section class="section" id="hashtags">
+    <div class="section-header">
+      <span class="section-tag">05 · Hashtags</span>
+    </div>
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon-wrap">#</div>
+        <div class="tool-info">
+          <h2>Hashtag Generator</h2>
+          <p>25 curated hashtags — trending, niche, and mid-competition mix</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Niche</label>
+        <select id="ht-niche">
+          <option value="student">📚 Student</option>
+          <option value="mun">🌍 MUN / Debate</option>
+          <option value="business">💼 Business</option>
+          <option value="entrepreneur">🚀 Entrepreneur</option>
+          <option value="fitness">💪 Fitness</option>
+          <option value="aesthetic">🌸 Aesthetic</option>
+          <option value="influencer">🌟 Influencer</option>
+          <option value="tech">⚡ Tech / Dev</option>
+          <option value="developer">👨‍💻 Developer</option>
+          <option value="crypto">₿ Crypto</option>
+          <option value="motivation">🔥 Motivation</option>
+          <option value="fashion">👗 Fashion</option>
+          <option value="travel">✈️ Travel</option>
+          <option value="photography">📷 Photography</option>
+          <option value="gaming">🎮 Gaming</option>
+          <option value="luxury">💎 Luxury</option>
+          <option value="mindset">🧠 Mindset</option>
+          <option value="productivity">⏱️ Productivity</option>
+        </select>
+      </div>
+
+      <button class="btn" onclick="generateHashtags()">
+        <span>Generate 25 Hashtags</span>
+        <span>→</span>
+      </button>
+
+      <div class="output-area" id="ht-output">
+        <div class="empty-state">
+          <div class="empty-icon">#</div>
+          <p>Select a niche to generate 25 hashtags</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Made with ♥ by <strong>Zain</strong> · <a href="#">SocialKit</a> · All tools are free &amp; work offline</p>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════
+   UTILITIES
+═══════════════════════════════════════════ */
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+function pick(arr, n) { return shuffle(arr).slice(0, n); }
+
+let toastTimer;
+function showToast(msg = '✓ Copied to clipboard') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copied';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 2000);
+    }
+    showToast();
+  } catch (e) {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast();
+  }
+}
+
+function showEmpty(id, msg) {
+  document.getElementById(id).innerHTML = `<div class="empty-state"><div class="empty-icon">✦</div><p>${msg}</p></div>`;
+}
+
+function showLoader(id) {
+  document.getElementById(id).innerHTML = `<div class="loader"><div class="spinner"></div>Generating…</div>`;
+}
+
+/* ═══════════════════════════════════════════
+   ① USERNAME GENERATOR
+═══════════════════════════════════════════ */
+const UN = {
+  aesthetic: {
+    pre: ['luna','nova','aura','soleil','celeste','iris','aria','mila','zephyr','eden','velvet','lyra','seraph','misty','elara'],
+    suf: ['vibes','bloom','glow','dreaming','soft','sky','rose','aurora','dusk','petal','haze','moon','light','cloud','veil']
+  },
+  gaming: {
+    pre: ['dark','shadow','cyber','apex','nexus','vortex','prism','forge','rift','nova','echo','ghost','neon','glitch','void'],
+    suf: ['strike','blade','force','rage','hunt','storm','byte','code','kill','shot','mode','play','zone','hive','core']
+  },
+  professional: {
+    pre: ['real','official','the','mr','ms','pro','dr','sir','by','its'],
+    suf: ['pro','works','co','studio','labs','solutions','hq','official','agency','media']
+  },
+  minimal: {
+    pre: ['its','be','iam','hey','hi','by','one','the','try','go'],
+    suf: ['ly','io','me','co','ai','ok','up','on','it','x']
+  },
+  mun: {
+    pre: ['delegate','diplomat','summit','policy','global','model','un','world','peace','motion'],
+    suf: ['policy','motion','summit','speaks','debate','chair','bloc','draft','clause','agenda']
+  },
+  luxury: {
+    pre: ['vogue','elite','maison','grand','velvet','noir','crystal','azure','golden','prestige'],
+    suf: ['luxe','elite','fine','rare','pure','gold','select','premier','vip','exclusive']
+  },
+  tech: {
+    pre: ['dev','code','hack','build','make','data','sys','net','api','byte'],
+    suf: ['dev','tech','code','io','labs','hq','stack','hub','ops','craft']
+  },
+  influencer: {
+    pre: ['its','iam','hey','real','daily','life','with','just','your','the'],
+    suf: ['daily','life','world','page','hub','zone','spot','corner','feed','moment']
+  }
+};
+
+function generateUsernames() {
+  const name = document.getElementById('un-name').value.trim();
+  const style = document.getElementById('un-style').value;
+  const length = document.getElementById('un-length').value;
+  const addNums = document.getElementById('un-numbers').checked;
+
+  if (!name) { showEmpty('un-output','Enter your name to generate usernames'); return; }
+
+  showLoader('un-output');
+
+  setTimeout(() => {
+    const data = UN[style];
+    const n = name.toLowerCase().replace(/\s+/g,'_');
+    const connectors = ['_','','.','-'];
+    const results = new Set();
+
+    const patterns = [
+      () => rand(data.pre) + rand(connectors) + n,
+      () => n + rand(connectors) + rand(data.suf),
+      () => rand(data.pre) + rand(connectors) + n + rand(connectors) + rand(data.suf),
+      () => n + rand(data.suf),
+      () => rand(data.pre) + n,
+      () => n + '_' + rand(data.suf),
+    ];
+
+    while (results.size < 10) {
+      let un = rand(patterns)();
+      if (addNums && Math.random() > 0.55) un += Math.floor(Math.random() * 999 + 1);
+      un = un.replace(/\s+/g,'').toLowerCase();
+
+      const inRange = (
+        (length === 'short' && un.length <= 9) ||
+        (length === 'medium' && un.length >= 6 && un.length <= 15) ||
+        (length === 'long' && un.length >= 12)
+      );
+
+      if (inRange || results.size < 5) results.add(un);
+    }
+
+    const arr = [...results].slice(0, 10);
+    document.getElementById('un-output').innerHTML = `
+      <div class="output-list">
+        ${arr.map((u,i) => `
+          <div class="output-item" style="animation-delay:${i*35}ms">
+            <span class="output-item-text mono">@${u}</span>
+            <button class="copy-btn" onclick="copyText('@${u}',this)">Copy</button>
+          </div>`).join('')}
+      </div>`;
+  }, 400);
+}
+
+/* ═══════════════════════════════════════════
+   ② FONT GENERATOR
+═══════════════════════════════════════════ */
+const FONTS = {
+  '𝐁𝐨𝐥𝐝': {
+    from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+    to:  '𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏𝐐𝐑𝐒𝐓𝐔𝐕𝐖𝐗𝐘𝐙𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗'
+  },
+  '𝘐𝘵𝘢𝘭𝘪𝘤': {
+    from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+    to:  '𝘈𝘉𝘊𝘋𝘌𝘍𝘎𝘏𝘐𝘑𝘒𝘓𝘔𝘕𝘖𝘗𝘘𝘙𝘚𝘛𝘜𝘝𝘞𝘟𝘠𝘡𝘢𝘣𝘤𝘥𝘦𝘧𝘨𝘩𝘪𝘫𝘬𝘭𝘮𝘯𝘰𝘱𝘲𝘳𝘴𝘵𝘶𝘷𝘸𝘹𝘺𝘻'
+  },
+  '𝑩𝒐𝒍𝒅 𝑰𝒕𝒂𝒍𝒊𝒄': {
+    from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+    to:  '𝑨𝑩𝑪𝑫𝑬𝑭𝑮𝑯𝑰𝑱𝑲𝑳𝑴𝑵𝑶𝑷𝑸𝑹𝑺𝑻𝑼𝑽𝑾𝑿𝒀𝒁𝒂𝒃𝒄𝒅𝒆𝒇𝒈𝒉𝒊𝒋𝒌𝒍𝒎𝒏𝒐𝒑𝒒𝒓𝒔𝒕𝒖𝒗𝒘𝒙𝒚𝒛'
+  },
+  '𝒮𝒸𝓇𝒾𝓅𝓉': {
+    from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+    to:  '𝒜ℬ𝒞𝒟ℰℱ𝒢ℋℐ𝒥𝒦ℒℳ𝒩𝒪𝒫𝒬ℛ𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵𝒶𝒷𝒸𝒹ℯ𝒻ℊ𝒽𝒾𝒿𝓀𝓁𝓂𝓃ℴ𝓅𝓆𝓇𝓈𝓉𝓊𝓋𝓌𝓍𝓎𝓏'
+  },
+  '𝓕𝓪𝓷𝓬𝔂': {
+    from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+    to:  '𝓐𝓑𝓒𝓓𝓔𝓕𝓖𝓗𝓘𝓙𝓚𝓛𝓜𝓝𝓞𝓟𝓠𝓡𝓢𝓣𝓤𝓥𝓦𝓧𝓨𝓩𝓪𝓫𝓬𝓭𝓮𝓯𝓰𝓱𝓲𝓳𝓴𝓵𝓶𝓷𝓸𝓹𝓺𝓻𝓼𝓽𝓾𝓿𝔀𝔁𝔂𝔃'
+  },
+  '𝔻𝕠𝕦𝕓𝕝𝕖 𝕊𝕥𝕣𝕦𝕔𝕜': {
+    from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+    to:  '𝔸𝔹ℂ𝔻𝔼𝔽𝔾ℍ𝕀𝕁𝕂𝕃𝕄ℕ𝕆ℙℚℝ𝕊𝕋𝕌𝕍𝕎𝕏𝕐ℤ𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡'
+  },
+  'Sᴍᴀʟʟ Cᴀᴘs': {
+    from:'abcdefghijklmnopqrstuvwxyz',
+    to:  'ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ'
+  },
+  '𝙼𝚘𝚗𝚘𝚜𝚙𝚊𝚌𝚎': {
+    from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+    to:  '𝙰𝙱𝙲𝙳𝙴𝙵𝙶𝙷𝙸𝙹𝙺𝙻𝙼𝙽𝙾𝙿𝚀𝚁𝚂𝚃𝚄𝚅𝚆𝚇𝚈𝚉𝚊𝚋𝚌𝚍𝚎𝚏𝚐𝚑𝚒𝚓𝚔𝚕𝚖𝚗𝚘𝚙𝚚𝚛𝚜𝚝𝚞𝚟𝚠𝚡𝚢𝚣𝟶𝟷𝟸𝟹𝟺𝟻𝟼𝟽𝟾𝟿'
+  },
+  'Ａｅｓｔｈｅｔｉｃ': {
+    from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+    to:  'ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ０１２３４５６７８９'
+  },
+  'S p a c e d': {
+    transform: t => t.split('').join(' ')
+  },
+  '𝔉𝔯𝔞𝔨𝔱𝔲𝔯': {
+    from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+    to:  '𝔄𝔅ℭ𝔇𝔈𝔉𝔊ℌℑ𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔ℜ𝔖𝔗𝔘𝔙𝔚𝔛𝔜ℨ𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷'
+  },
+  '𝖲𝖺𝗇𝗌 𝖲𝖾𝗋𝗂𝖿': {
+    from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+    to:  '𝖠𝖡𝖢𝖣𝖤𝖥𝖦𝖧𝖨𝖩𝖪𝖫𝖬𝖭𝖮𝖯𝖰𝖱𝖲𝖳𝖴𝖵𝖶𝖷𝖸𝖹𝖺𝖻𝖼𝖽𝖾𝖿𝗀𝗁𝗂𝗃𝗄𝗅𝗆𝗇𝗈𝗉𝗊𝗋𝗌𝗍𝗎𝗏𝗐𝗑𝗒𝗓𝟢𝟣𝟤𝟥𝟦𝟧𝟨𝟩𝟪𝟫'
+  },
+  '𝗕𝗼𝗹𝗱 𝗦𝗮𝗻𝘀': {
+    from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+    to:  '𝗔𝗕𝗖𝗗𝗘𝗙𝗚𝗛𝗜𝗝𝗞𝗟𝗠𝗡𝗢𝗣𝗤𝗥𝗦𝗧𝗨𝗩𝗪𝗫𝗬𝗭𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘅𝘆𝘇𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵'
+  },
+  '⌁G̲l̲i̲t̲c̲h̲': {
+    transform: t => t.split('').map(c => c + ['̈','̃','̄','̊','̇','̂','̅'][Math.floor(Math.random()*7)]).join('')
+  },
+  'ᵂⁱᵈᵉ ᵀᵉˣᵗ': {
+    transform: t => t.split('').join('  ')
+  },
+  'U̲n̲d̲e̲r̲l̲i̲n̲e̲': {
+    transform: t => t.split('').map(c => c + '̲').join('')
+  },
+  'S̶t̶r̶i̶k̶e̶': {
+    transform: t => t.split('').map(c => c + '̶').join('')
+  },
+  '🅂🅀🅄🄰🅁🄴': {
+    from:'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    to:  '🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉'
+  },
+  '🅒🅘🅡🅒🅛🅔': {
+    from:'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    to:  'ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏ'
+  },
+  'ꜱᴜᴘᴇʀꜱᴄʀɪᴩᴛ': {
+    from:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',
+    to:  'ᴬᴮᶜᴰᴱᶠᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾQᴿˢᵀᵁᵛᵂˣʸᶻᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖqʳˢᵗᵘᵛʷˣʸᶻ⁰¹²³⁴⁵⁶⁷⁸⁹'
+  }
+};
+
+function convertFont(text, styleName) {
+  const s = FONTS[styleName];
+  if (s.transform) return s.transform(text);
+  return text.split('').map(ch => {
+    const i = s.from.indexOf(ch);
+    return i === -1 ? ch : [...s.to][i];
+  }).join('');
+}
+
+function generateFonts() {
+  const text = document.getElementById('font-input').value;
+  if (!text.trim()) {
+    document.getElementById('font-output').innerHTML = `<div class="empty-state"><div class="empty-icon">Ａ</div><p>Start typing above to preview all font styles</p></div>`;
+    return;
+  }
+  const styles = Object.keys(FONTS);
+  document.getElementById('font-output').innerHTML = `
+    <div style="margin-top:20px">
+      <div class="output-grid">
+        ${styles.map((s,i) => {
+          const converted = convertFont(text, s);
+          const safe = converted.replace(/'/g,"\\'").replace(/`/g,'\\`');
+          return `<div class="output-card" style="animation-delay:${i*25}ms">
+            <div class="card-label">${s}</div>
+            <div class="card-text">${converted}</div>
+            <button class="copy-btn" onclick="copyText('${safe}',this)">Copy</button>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+/* ═══════════════════════════════════════════
+   ③ BIO GENERATOR
+═══════════════════════════════════════════ */
+const BIOS = {
+  student: {
+    professional: ['Undergraduate student | Aspiring [field] professional | Open to opportunities','Dean\'s list student | Research & leadership | Future innovator','Driven student with a passion for learning | Building the future','University student | Honors program | Committed to excellence','Student | Academic researcher | Bridging theory & practice'],
+    aesthetic: ['studying & glowing ✨ | soft life era','coffee, books & ambition 📚☕','main character in my own college story 🎓','learning & growing every single day 🌱','aesthetic student life | making it beautiful 🌸'],
+    funny: ['Running on 3hrs sleep & pure delusion 😅','Professional procrastinator, somehow still passing 📚','My GPA and I are in couples therapy 😂','Accidentally enrolled in university 🤷','Powered by deadlines and anxiety ☕📋'],
+    savage: ['Studying to prove them wrong 🎓','Not here to make friends, here to graduate 💪','While you scrolled, I studied 📚','Average isn\'t in my vocabulary','Unbothered & on the dean\'s list 🏆'],
+    motivational: ['Every exam brings me closer to my dream 🎓','Studying today for a life I\'ll love tomorrow 🔥','Growth starts at the edge of your comfort zone 📚','Your future self is watching. Study. ✨','Hard work now, freedom later 💪'],
+    minimal: ['Student · Learner · Dreamer','Studying & building every day 📚','Big plans. Bigger ambitions.','BA student | Future creator','Learning. Growing. Always.'],
+    luxury: ['Investing in my mind before anything else 🎓💎','Education is my most luxurious asset ✨','Refined. Educated. Ambitious. 👑','Curating an intellectual life 📚','Excellence is the standard 💎'],
+    confident: ['Building myself one semester at a time 🎓','Turning knowledge into power, daily 💪','Student by status, innovator at heart ✨','I learn faster than I grow older 📚','Future industry leader in training 🚀'],
+    humble: ['Just a student trying my best 📚🙏','Still learning, always growing 🌱','Not perfect, just consistent ✨','Making progress, day by day 📖','Grateful for the journey 🎓'],
+    mysterious: ['They said pick a major. I picked the future. 🌑','Reading between the lines since day one 📚','Studying the system to change it 🌀','What I\'m becoming, you haven\'t seen yet 🔮','Quietly building something extraordinary 🌙']
+  },
+  mun: {
+    professional: ['Model UN Head Delegate | International Relations | Public Speaker','MUN Director | Developing the next generation of global leaders','Passionate about diplomacy, policy & sustainable development','Public speaker & negotiator | Model UN veteran | 5+ conferences','International affairs student | Policy analysis & conflict resolution'],
+    aesthetic: ['negotiating peace, one clause at a time 🌍✨','soft diplomat energy 🕊️ | MUN addict','diplomacy in denim and heels 🌐','writing resolutions like poetry 📜✨','model UN · aesthetic · global citizen 🌸'],
+    funny: ['Professionally overeager MUNer 😅 | Motion to suspend reality','My brain is literally 70% MUN facts, send help 🧠','POV: You made a procedural error in front of me 😂','Point of information: I need sleep 😴','I can turn any conversation into a debate 🤦'],
+    savage: ['Best delegate or nothing 🏅','Unmoderated caucus? I run it. 💪','Nobody outargues me. Nobody. 🎤','Motioned for the W every time 🏆','Delegate of the year, every year 🌍'],
+    motivational: ['One resolution at a time, changing the world 🌍','Representing nations, building futures ✨','Speak for those who have no voice 🎤','Diplomacy is the highest form of strength 🕊️','Every great leader started as a delegate 🌐'],
+    minimal: ['MUN delegate · Global affairs','Diplomacy & debate 🌍','Student diplomat','Model UN | Policy | Leadership','Negotiator in training'],
+    luxury: ['Elite diplomat in the making 🌍💎','Crafting resolutions with precision 📜✨','Representing nations with class 👑','The finest delegate in the room 💎','Luxury brand of diplomacy 🌐'],
+    confident: ['Diplomat by passion, winner by default 🌍','Best delegate energy, always ✨','MUN runs through my veins 🎤','Change the world, one motion at a time 🌐','I don\'t just debate. I win. 💪'],
+    humble: ['Still learning the art of diplomacy 🌍🙏','Just a delegate trying to make a difference ✨','One conference at a time 🌐','Passionate about making the world better 🕊️','Grateful for every MUN experience 📜'],
+    mysterious: ['The delegate they never saw coming 🌑','Making moves before the session opens 🌀','Quietly the most prepared delegate in the room 🔮','You\'ll know my resolution before I speak it 🌙','Agenda items are just the beginning 🌍']
+  },
+  fitness: {
+    professional: ['Certified Personal Trainer | Evidence-based training | Sustainable results','Fitness Professional | Specializing in body composition & performance','Sports Nutritionist & Coach | Science-backed approach to health','Online coaching available | Transforming lives through fitness','10+ years experience | Dedicated to your health journey'],
+    aesthetic: ['strong body, soft soul 💪🌸','sweat, glow, repeat ✨','fitness & femininity 🌸💪','building a body I love, one day at a time 🌿','aesthetic gains & good vibes only 💫'],
+    funny: ['Gym is my therapy (cheaper than actual therapy) 🏋️😂','I\'m sore but make it fashion 💪😅','Professional coffee-to-sweat converter ☕💦','Lifting things is literally my love language 🏋️','Not skipping leg day, just delaying it 🦵😂'],
+    savage: ['Soft life? No. Strong life. 💪','You rest. I train. See the difference. 🏋️','My rest day is your hardest day 🔥','Built different, trained harder 💪','Consistency over motivation, always 🏆'],
+    motivational: ['Your body is capable of more than your mind believes 💪','Every rep is a vote for who you\'re becoming 🔥','Strong is beautiful. Train accordingly. ✨','Push past the pain. The results are worth it. 💪','Discipline = Freedom. Train every day. 🏋️'],
+    minimal: ['Fitness · Strength · Wellness','Training daily · Growing always 💪','Lift heavy | Live well','Movement & mindset 🏋️','Coach · Trainer · Human'],
+    luxury: ['Sculpting excellence, one session at a time 💎💪','Elite fitness for an elevated lifestyle 🏆','Strength is the most luxurious thing you can wear 💎','Premium performance, premium results 👑','Your fitness, refined ✨'],
+    confident: ['Built this body from scratch. Nobody helped. 💪','Gym is where I become who I want to be 🔥','I don\'t chase goals, I achieve them 🏆','Every workout makes me 1% better 💪','Watch me get stronger every single day 🏋️'],
+    humble: ['Just showing up every day 💪🙏','Still learning, still growing 🌱','Progress over perfection, always 🏋️','Grateful for every workout 🌿','One day at a time ✨'],
+    mysterious: ['Train in silence. Let results speak. 💪🌑','You won\'t know my training until you see my results 🔮','Building something you haven\'t seen yet 🌀','The gains you see, the grind you don\'t 🏋️','Quietly becoming dangerous 💪🌙']
+  },
+  business: {
+    professional: ['Founder & CEO | Serial entrepreneur | Growth specialist','Business strategist | Revenue optimization | Scaling expert','Venture builder | Investor | Board advisor','Startup founder | 3x exits | Angel investor','CEO | Leading teams that build category-defining companies'],
+    aesthetic: ['building empires quietly 🌿','founder energy, soft aesthetic ✨','CEO of my own beautiful life 💼🌸','business & beauty in perfect balance 💫','creating wealth with intention 🌿💎'],
+    funny: ['CEO of my own beautiful chaos 😅💼','My to-do list has a to-do list 📋','Accidentally became an entrepreneur 🚀😂','Board meetings and burnout, mostly 😂','Making money moves and mistakes simultaneously 💰'],
+    savage: ['I don\'t compete. I dominate. 💼','Built my empire while they questioned me 🏆','Results don\'t lie. Revenue doesn\'t lie. 💰','Not for everyone. That\'s the point. 🔥','Your doubts are my fuel 💪'],
+    motivational: ['Build something that outlives you 🚀','Every business starts as a single decision 💼','Entrepreneurs see opportunity where others see problems 🔥','Your business is your greatest investment 💰','Scale your business. Scale your impact. ✨'],
+    minimal: ['Founder · Builder · Operator','Building businesses & legacies 🚀','CEO | Growth focused','Entrepreneur | Strategist','Vision → execution 💼'],
+    luxury: ['Building generational wealth with intention 💎','Premium businesses for premium markets 👑','Luxury isn\'t a product. It\'s a philosophy. 💎','Elite entrepreneur. Refined execution. 🏆','Where strategy meets sophistication ✨'],
+    confident: ['I don\'t predict the future. I build it. 🚀','Every business I touch, I scale 💼','Revenue is just a scoreboard. I\'m always winning. 💰','If there\'s a market gap, I fill it. 🔥','Founded it. Grew it. Sold it. Repeat. 🏆'],
+    humble: ['Still learning what it means to build something real 🚀🙏','One deal at a time 💼','Grateful for every team member and every client 🌿','Just trying to build something that matters ✨','Progress is the only metric that counts 📈'],
+    mysterious: ['Building something you\'ll hear about soon 🌑','The quietest room usually has the most power 💼','What I\'m building hasn\'t been named yet 🔮','They\'ll understand when it launches 🌀','Patience is a business strategy 💎🌙']
+  },
+  entrepreneur: {
+    professional: ['Serial entrepreneur | 3x founder | Angel investor','Startup ecosystem builder | Speaker | Mentor to 500+ founders','Venture-backed founder | Scaling B2B SaaS products','Entrepreneurship educator | Building the next generation of founders','Impact entrepreneur | Solving real problems at scale'],
+    aesthetic: ['turning ideas into companies, slowly & beautifully 🌿','founder & dreamer ✨🚀','building quietly, launching loudly 💫','the aesthetic founder era has begun 🌸🚀','startup life, elevated ✨'],
+    funny: ['Failed 3 times. Still going. 😅🚀','My startup has a product, no revenue, and great vibes 😂','Burning the boats and hoping for wifi on the island 🏝️😂','Pivot #7 incoming 🔄','Series A pending. Send help. 😅'],
+    savage: ['Execution > ideas. Always. 🔥','I\'ve outbuilt everyone who doubted me 💪','My competition is my motivation 🚀','Not a startup. A movement. 💎','Unpopular opinion: I win 🏆'],
+    motivational: ['Ideas are free. Execution is everything. 🚀','One day or day one. You decide. 🔥','Start before you\'re ready. Grow as you go. 💪','The biggest risk is not taking any risk. ✨','Build something you\'d be proud of at 80. 💼'],
+    minimal: ['Founder · Operator · Builder','Building in public 🚀','Entrepreneur | Growing daily','Startup founder · Problem solver','Making ideas real 💡'],
+    luxury: ['Building category-defining companies, not just businesses 💎','Exclusive access to premium startup ecosystem 👑','Elite entrepreneurship. Refined execution. 💎','Where ambition meets sophistication 🏆','Luxury-grade founder mindset ✨'],
+    confident: ['I don\'t wait for opportunities. I create them. 🚀','Zero to one. Then one to a billion. 💪','My startup journey is just starting 🔥','Every problem is a business in disguise 💡','Build fast. Fail fast. Win faster. 🏆'],
+    humble: ['Still figuring it out, one day at a time 🚀🙏','Learning from every failure and success 🌱','Grateful for every team member on this journey 💪','Building something meaningful, step by step 🌿','Just trying to solve real problems ✨'],
+    mysterious: ['Building the thing you haven\'t seen yet 🌑','Quietly changing an industry 🔮','The pitch deck doesn\'t exist yet 🌀','Patience. It\'s almost time. 💼🌙','You\'ll know when we launch 🚀']
+  },
+  tech: {
+    professional: ['Senior Software Engineer | System design & scalability specialist','Full-stack developer | Open source contributor | 8+ years','Tech lead | Building distributed systems at scale','Software architect | Cloud infrastructure & DevOps specialist','SWE at [company] | Previously built [product] | Always shipping'],
+    aesthetic: ['writing clean code & drinking matcha 🍵💻','developer by day, dreamer by night ✨','code, coffee & good architecture ☕💻','building beautiful things in the terminal 🌿','aesthetic dev life 💫'],
+    funny: ['Debugging for 3 hours to fix a typo 😭','404: Work-life balance not found 💻','My code works, I don\'t know why, don\'t touch it 😅','Stack Overflow is just memory for developers 🤷','git blame: me. always me. 😂'],
+    savage: ['I ship faster than your entire team. 💻','Read the docs before you DM me 🙄','Code review? Already approved in my head 🔥','Junior devs copy. Senior devs understand. I architect. 💻','10x engineer is real and it\'s me 🚀'],
+    motivational: ['Every line of code is a step toward something real 💻','Build things that matter with tools that work 🔥','Good engineers solve problems. Great ones prevent them. ✨','Ship it. Iterate. Ship it again. 🚀','Code is the most powerful language in the world 💡'],
+    minimal: ['Developer · Builder · Shipper','Building in public 💻','Full-stack engineer','Code & coffee ☕','Software engineer · Always learning'],
+    luxury: ['Engineering excellence, not just code 💎','Premium software for premium products 👑','Building digital infrastructure with precision 💻✨','Elite engineering. Meticulous execution. 💎','Where code meets craftsmanship 🏆'],
+    confident: ['I\'ve built more than most have planned 🚀','My code is running in production right now 💻','Senior engineer for a reason 🔥','I solve the problems others avoid 💡','Every system I build outlasts expectations 💻'],
+    humble: ['Still learning every single day 💻🙏','Making things that (hopefully) work 😊','Junior at heart, always growing 🌱','Grateful for every bug that made me better 🌿','Just trying to write good code ✨'],
+    mysterious: ['Building the backend of something you use daily 🌑','The system you rely on? I built part of it 🔮','Code runs. Results speak. 🌀','Debugging the future 💻🌙','Root cause unknown. Solution deployed. 🚀']
+  },
+  developer: {
+    professional: ['Software developer | Specializing in React & Node.js ecosystems','Full-stack web developer | UI/UX focused | Open to freelance work','Mobile & web developer | React Native & Next.js','Front-end engineer | Pixel-perfect UI, performant code','Backend developer | APIs, databases, microservices'],
+    aesthetic: ['turning designs into pixels, one commit at a time 💻✨','dev life & lo-fi vibes 🎧💻','beautiful code, beautiful products 🌿','coding with intention & aesthetic 💫','developer era, aesthetic era 🌸💻'],
+    funny: ['Made it work. Have no idea how. Shipped anyway 😅','My variable names make perfect sense to me 🤷','!important is my love language 💻😂','Closing and reopening fixed it 🤦','npm install happiness 😂'],
+    savage: ['My pull requests don\'t get rejected 💻','I don\'t write bugs. I write features nobody asked for. 😏','Frontend devs respect me. Backend devs fear me. 🔥','Design system? Already built mine. 💪','Zero to production in 48 hours. Watch me. 🚀'],
+    motivational: ['Every project makes you a better developer 💻','Build things, break things, learn everything 🔥','The best developers never stop being students ✨','Code your way to freedom 💡','Ship something every week. Grow every day. 🚀'],
+    minimal: ['Developer · Creator · Shipper','Building things daily 💻','Web developer | Always shipping','Frontend · Backend · Fullstack','Coding every day ☕'],
+    luxury: ['Crafting digital experiences with precision 💎💻','Premium development for premium products 👑','Artisanal code. Handcrafted interfaces. 💎','Where engineering meets design excellence ✨','Elite developer. Meticulous builder. 🏆'],
+    confident: ['I build what others only design 💻','Clean code is my standard, not my goal 🔥','Production-ready on the first deploy 🚀','Every feature I ship delights users 💡','My GitHub speaks for itself 💻'],
+    humble: ['Still learning the craft every day 💻🙏','Trying to write code I\'ll understand in 6 months 😊','Growing as a developer, one PR at a time 🌱','Grateful for every code review 🌿','Just making things that work ✨'],
+    mysterious: ['Shipping things you\'ll use soon 🌑💻','The feature you love most? That was me 🔮','Building in private. Launching in public. 🌀','Code runs in the dark 💻🌙','What I\'m building, you haven\'t seen yet 🚀']
+  },
+  crypto: {
+    professional: ['Blockchain developer | DeFi protocol architect | Web3 builder','Crypto investor & analyst | DeFi, NFTs, L2 ecosystems','Web3 strategist | Tokenomics & protocol design specialist','Crypto fund manager | Portfolio: DeFi, GameFi, infrastructure','Blockchain researcher | Zero-knowledge proofs & consensus mechanisms'],
+    aesthetic: ['vibes on-chain ✨₿','building the decentralized future, softly 🌿','crypto & calm energy ☕💎','web3 life, aesthetic edition 🌸','hodling & glowing 💫₿'],
+    funny: ['Bought high. Sold low. Still here. 😅₿','My portfolio is just a number that makes me cry 😂','Not financial advice, but also please hold 🤷₿','Told you to buy at 69k. Sorry. 😬','Bear market is just a discount 😅'],
+    savage: ['Still here. Still holding. Still winning. 💪₿','While you sold, I accumulated. 🔥','Alpha leaks? Check my TL 💎','Down 80%? Still not selling. 🏆','GM. Not your keys, not your coins. 🌑'],
+    motivational: ['Building on a decentralized future ✨₿','The internet of value changes everything 🔥','Web3 is not a trend, it\'s an evolution 💡','Your financial freedom starts with knowledge 💰','We\'re still early. Build accordingly. 🚀'],
+    minimal: ['₿ · DeFi · Web3','Crypto investor · Builder','On-chain every day ₿','Web3 native · Always building','Blockchain enthusiast 💡'],
+    luxury: ['Generational wealth through digital assets 💎₿','Premium portfolio. Premium knowledge. 👑','Elite investor. On-chain insights. 💎','Luxury living funded by crypto gains 🏆','Sophisticated investor in digital assets ✨'],
+    confident: ['Called the bottom. Called the top. 💪₿','I don\'t follow trends. I set them. 🔥','My bags are packed. Are yours? 💰','First in, best dressed, always profitable 🚀','GM. I already own more than you think. 🏆'],
+    humble: ['Still learning the crypto space every day ₿🙏','Trying to navigate this market with patience 🌱','Grateful for every dip that taught me 🌿','Just stacking and learning ✨','Long-term believer. Humble holder. 💡'],
+    mysterious: ['On-chain moves speak louder 🌑₿','The wallet address tells the story 🔮','Accumulating in silence 🌀','What I\'m building in Web3, you\'ll see soon 💎🌙','Not giving alpha yet 🚀']
+  },
+  motivation: {
+    professional: ['Motivational speaker | Life coach | Author | Transforming mindsets','Personal development coach | Helping leaders unlock potential','Mindset strategist | Speaker | Podcast host','Life transformation coach | 10,000+ clients globally','Peak performance coach | Speaker | Bestselling author'],
+    aesthetic: ['growing softly but relentlessly 🌿✨','quiet motivation, loud results 💫','morning pages & big dreams ☕','becoming better, gently 🌸','motivated but make it aesthetic ✨'],
+    funny: ['Motivational speaker who definitely has their life together 😅','I\'ll sleep when I\'m motivated 😂','My alarm says \'get up\'. I say \'5 more minutes\'. Inspiring. 🤷','Manifesting things and then stressing about them 🌀😂','Very motivated, extremely exhausted 😭✨'],
+    savage: ['While you doubted, I prepared 🔥','Soft? No. Strategic. 💪','Winners don\'t wait for motivation. They create it. 🏆','I don\'t inspire people. I challenge them. 💡','Your comfort zone is my starting line 🚀'],
+    motivational: ['You are capable of more than you know 💪','Discipline is the bridge between goals and achievement 🔥','Every day is a chance to be better than yesterday ✨','Success is a daily choice, not a destination 🏆','Your potential is limitless. Unlock it. 🚀'],
+    minimal: ['Mindset · Growth · Discipline','Building daily 🔥','Coach | Mentor | Guide','Grow every day ✨','Progress over perfection'],
+    luxury: ['Elite mindset. Refined life. 💎','Luxury performance coaching 👑','Excellence is the standard, not the goal 💎','Premium mindset for premium results ✨','Sophisticated growth. Curated success. 🏆'],
+    confident: ['I don\'t just motivate. I transform. 💪','Every person I coach levels up 🔥','Mindset is everything. I know mine. 🏆','I\'ve done what I preach. Daily. 💡','Results > words. My clients speak. 🚀'],
+    humble: ['Just a person trying to grow and help others do the same 🙏💡','Sharing what I\'ve learned along the way 🌿','Grateful for every breakthrough moment ✨','Still a student of growth 🌱','Here to encourage, not impress 💙'],
+    mysterious: ['Quietly transforming every room I enter 🌑','The shift happens in silence 🔮','Becoming the version of you that scares you 🌀','What happens after the motivation fades? That\'s where I work 💡🌙','Your next level is closer than you think 🚀']
+  },
+  aesthetic: {
+    professional: ['Visual content creator | Intentional storytelling & brand aesthetics','Lifestyle photographer & creative director | Capturing authentic moments','Aesthetic content strategist | Brand identity & visual curation','Creative director specializing in soft editorial aesthetics','Visual artist | Photography, design & atmospheric content'],
+    aesthetic: ['soft life & golden hour ✨','collecting moments, not things 🤍','slow mornings & gentle ambition 🌿','everything is more beautiful when you pay attention 🌸','ethereal vibes only 💫'],
+    funny: ['Accidentally turned my life into a Pinterest board 📌😂','My personality is literally my color palette 🎨','I don\'t have main character energy. I AM the main character. 🎬','Aesthetically pleasing but chaotic inside 🌸😅','My camera roll is my actual personality 📷'],
+    savage: ['Curated. Intentional. Unapologetic. ✨','Not everyone gets invited to the aesthetic 🌿','My feed will outlive your attention span 📷','Beautiful things and no explanations 💫','The aesthetic is only for those who understand it 🌸'],
+    motivational: ['Create beauty even on the hardest days ✨','Romanticize your life. It\'s worth romanticizing. 🌿','Find beauty in the ordinary 🌸','Your perspective is the most powerful filter ✨','See beauty. Create beauty. Be beauty. 💫'],
+    minimal: ['Aesthetic content · Slow living','Soft visuals 🤍','Creating beauty daily','Curated life · Curated feed','Visual storyteller ✨'],
+    luxury: ['Luxury aesthetics for the intentional creator 💎','Curating a life that looks and feels premium ✨','Beautiful is a standard, not a compliment 🌸💎','Premium visuals for premium moments 👑','Elevated aesthetic living 💫'],
+    confident: ['My aesthetic is mine. Unmistakably. ✨','Creating content that makes people stop scrolling 📷','My visual identity is built, not borrowed 🌿','Curating since before it was a word 💫','Every post is a piece of my world 🌸'],
+    humble: ['Just trying to find beauty in everyday life ✨🙏','Still discovering my aesthetic 🌸','Grateful for every golden hour 🌿','Learning to see the world more beautifully 💫','Creating slowly & intentionally 🤍'],
+    mysterious: ['The aesthetic is not for everyone 🌑✨','Creating in silence. Posting in fragments. 🔮','You feel it before you understand it 🌀','Where does the light come from? 💫🌙','The mood you can\'t name 🌸']
+  },
+  influencer: {
+    professional: ['Content creator | Brand partnerships | 500K+ community','Digital creator | Lifestyle, fashion & wellness content','Social media strategist & influencer | Collaboration inquiries open','Multi-platform content creator | Authentic storytelling & community building','Micro-influencer | Niche authority | Engagement-first approach'],
+    aesthetic: ['creating content that feels like a feeling ✨','lifestyle content & good lighting 📸','slow content for intentional people 🌿','aesthetic feeds & authentic stories 🌸','content creator in a beautiful world 💫'],
+    funny: ['Professionally standing in front of things for money 😂📸','Content creator (read: person who overthinks captions) 🤷','My job is to look at my phone and call it \'content\' 📱😅','Influencer who is influenced by snacks primarily 🍕','Posting my life so others feel better about theirs 😂'],
+    savage: ['Content that converts. Presence that commands. ✨','Not a face in the crowd. The reason for it. 💪','My engagement rate is your campaign goal 🏆','Brands come to me. Not the other way around. 💎','Authentic. Intentional. Non-negotiable. 🔥'],
+    motivational: ['Creating content that inspires real people daily 🌟','Your platform is your purpose. Use it. ✨','Authenticity is the most powerful content strategy 💪','Build a community, not just a following 🌍','Content that changes perspectives 🔥'],
+    minimal: ['Content creator · Community builder','Creating daily 📸','Lifestyle | Content | Community','Storyteller · Creator · Human','Just sharing my world 🌿'],
+    luxury: ['Premium content for discerning audiences 💎📸','Luxury lifestyle content & elite partnerships 👑','Where quality content meets premium brands 💎','Elevated influencer marketing, refined approach ✨','Sophisticated creator. Curated partnerships. 🏆'],
+    confident: ['My content speaks. My numbers confirm. 💪📸','Every post I create performs 🚀','Building a brand that lasts beyond trends 🏆','Collab with me or watch from the sidelines 💎','Authentic creator with undeniable influence ✨'],
+    humble: ['Just sharing my life and hoping it helps 📸🙏','Grateful for every single follower & supporter 🌿','Still figuring out content creation 🌱','Here to connect, not to impress ✨','Building community one post at a time 🌍'],
+    mysterious: ['Creating content you\'ll save for later 🌑📸','My best work is always the next post 🔮','Building something between the posts 🌀','The full picture is still loading 💫🌙','Follow to find out what happens next 🚀']
+  },
+  gaming: {
+    professional: ['Professional esports player | Competitive gaming analyst','Game developer | Indie creator | Building immersive experiences','Esports coach | Performance analysis & strategy development','Game designer | Narrative systems & world-building specialist','Twitch streamer | Gaming content creator | 50K+ community'],
+    aesthetic: ['gaming in soft lighting 🎮✨','pixel art & lo-fi beats 🎧🕹️','cozy gaming aesthetic 🌿🎮','game developer in a dreamy world ✨','playing life on hard mode, but make it aesthetic 🌸🎮'],
+    funny: ['My kill/death ratio is better than my GPA 😅🎮','I\'m not addicted to gaming. I\'m committed. 🕹️','Currently in a toxic relationship with ranked mode 😂','Respawning in real life 🔄😅','My parents said no more gaming. I said counter offer. 🎮😂'],
+    savage: ['Your main is my easiest opponent 🎮🔥','Not a gamer. A competitor. 💪','GGs only. I carry. 🏆','My clip reel is your highlight reel 🎮','I don\'t tilt. Others do when they face me. 😏'],
+    motivational: ['Every loss is a lesson. Every win is a standard. 🎮💪','Level up isn\'t just a game mechanic — it\'s a lifestyle 🔥','The best players are always students of the game 🏆','Chase mastery, not rank 🎮✨','Games teach more about life than most things 💡'],
+    minimal: ['Gamer · Creator · Competitor','Gaming daily 🎮','Player | Creator | Builder','GG · 🎮 · 24/7','Just gaming 🕹️'],
+    luxury: ['Elite gaming. Premium setup. 💎🎮','Competitive gaming as an art form 👑','Premium peripherals. Flawless execution. 💎','The luxury gaming experience 🎮✨','Top-tier player, top-tier setup 🏆'],
+    confident: ['Top of the leaderboard, always 🏆🎮','Nobody outplays me twice 💪','I don\'t warm up. I perform. 🔥','Clutch is just another word for Tuesday 🎮','My MMR speaks for itself 🚀'],
+    humble: ['Still grinding to get better every day 🎮🙏','Just a gamer who loves the craft 🕹️','Losing today to win tomorrow 🌱','Learning from every match 🎮','Grateful for the grind ✨'],
+    mysterious: ['They never see the strategy until it\'s too late 🌑🎮','Playing a different game than everyone else 🔮','Not streaming yet. But they\'ll find out why. 🌀💪','The queue never knows what\'s coming 🎮🌙','I play the long game 🚀']
+  },
+  personal_brand: {
+    professional: ['Personal brand strategist | Helping professionals stand out online','Digital identity consultant | Positioning & thought leadership','Executive presence coach | Building influential personal brands','Content strategist | Personal branding for leaders & founders','Speaker | Author | Personal brand architect'],
+    aesthetic: ['building my brand like I build my aesthetic — intentionally 🌿✨','personal brand in progress 💫','curating my identity, one post at a time 🌸','soft brand energy with bold vision 💡','aesthetic business + personal brand ✨'],
+    funny: ['Personal brand? More like personal crisis 😅','Making my awkwardness marketable since [year] 😂','Brand expert who still doesn\'t know what to put in my bio 🤷','Professionally being myself (it\'s harder than it sounds) 😂','My brand: chaotic professional ✨😅'],
+    savage: ['Unmistakably me. That\'s the brand. 💪','Can\'t be copied. Original. Period. 🔥','My name is the brand. Period. 💎','Others post content. I build legacy. 🏆','You can\'t replicate what took years to build. 😏'],
+    motivational: ['Your name is your most valuable asset. Invest in it. 💡','Build a brand that opens doors before you knock ✨','Authenticity is the foundation of every powerful brand 🔥','Your reputation is built in private. Your brand is seen in public. 💪','Stand for something. Or fall for anything. 🌍'],
+    minimal: ['Builder · Creator · Brand','Building my brand daily ✨','Personal brand | Always growing','Creator · Human · Brand','Investing in identity 💡'],
+    luxury: ['Personal brand as premium as the life I\'m building 💎','Your brand is your most luxurious investment 👑','Elite presence. Sophisticated positioning. 💎','Premium personal brand. Premium opportunities. ✨','The luxury of being unmistakably you 🏆'],
+    confident: ['My brand is the reason they reach out first 💪','Building something you\'ll want to follow for years 🚀','Every piece of content is a brick in my empire 🏆','Personal brand that\'s impossible to ignore 💡','I don\'t build audience. I build community. 💎'],
+    humble: ['Still learning what my brand truly stands for 🌱🙏','Building authentically, day by day ✨','Grateful for everyone who resonates with my journey 🌿','Just being myself and sharing it openly 💡','Growing the brand through genuine connection 🌸'],
+    mysterious: ['The brand you\'ll know before you can explain it 🌑','Building something that doesn\'t fit a category yet 🔮','The strategy is private. The results are public. 🌀','What I\'m building will define its own niche 💡🌙','Watch this space closely 🚀']
+  },
+  luxury: {
+    professional: ['Luxury brand consultant | Ultra-premium market specialist','High-net-worth lifestyle advisor | Curating exceptional experiences','Luxury hospitality & lifestyle curator | Global network','Premium brand strategist | Elevating businesses to luxury tier','Ultra-luxury real estate | Private wealth advisor | Concierge lifestyle'],
+    aesthetic: ['living beautifully, intentionally ✨💎','curating a life that feels like art 🌿','quiet luxury, loud quality 💫','soft opulence & golden mornings ☕💎','luxury in every detail 🌸'],
+    funny: ['Expensive taste on a budget, but manifesting luxury 😅💎','Luxury enthusiast who still looks at price tags 😂💰','Living lavishly (in my head mostly) 💎😅','Champagne taste, sparkling water budget. For now. 🥂','Manifesting this caption into reality 😂💎'],
+    savage: ['I don\'t do cheap. In anything. 💎','Luxury isn\'t bragging. It\'s a standard. 👑','Average is not an option 🏆','You can\'t afford my taste 💎','I upgrade everything I touch 🔥'],
+    motivational: ['Build the life worth living in luxury ✨','Excellence is not expensive. Mediocrity is. 💎','The finer things go to those who work for them 🏆','Invest in quality. In everything. In life. 💡','A life of luxury is built in private 🌟'],
+    minimal: ['Luxury · Lifestyle · Legacy','Living well 💎','Quality over everything','Refined living ✨','Premium standard, always'],
+    luxury: ['Generational wealth. Generational taste. 💎','Luxury is a lifestyle, not a price tag 👑','Born for excellence. Living in it. 💎','Elite standard. No exceptions. ✨','The life others dream about 🏆'],
+    confident: ['I elevate every room I walk into 💎','My standard is already luxury 👑','Built my luxury life from scratch 🏆','People notice quality. I only deliver it. 💫','The best version of everything, always 💎'],
+    humble: ['Grateful for the beautiful life I\'m building 💎🙏','Luxury is about appreciation, not price 🌿','Finding beauty in quality and intention ✨','Blessed with taste and gratitude 💫','Building a beautiful life, slowly 🌸'],
+    mysterious: ['Luxury lives in the details no one notices 🌑💎','The most exquisite things are never for everyone 🔮','Quiet opulence. No announcement needed. 🌀','The finest experiences leave the fewest words 💎🌙','Rare by nature 🏆']
+  },
+  mindset: {
+    professional: ['Mindset coach | Cognitive behavioral specialist | High-performance psychology','Leadership psychologist | Transforming executive mindsets','Mindset strategist for entrepreneurs & athletes','Neuroscience-informed coach | Rewiring beliefs for extraordinary results','Peak performance psychologist | Mental training & resilience coach'],
+    aesthetic: ['rewiring softly but permanently 🌿✨','mindset shifts & matcha mornings ☕💡','growing from the inside out 🌸','quiet mind, loud growth 💫','becoming, slowly & intentionally 🌿'],
+    funny: ['My therapist says I\'m \'growth-oriented\' 😅','Mindset coach who still argues with their own brain daily 🧠😂','Positive mindset: pending 😂✨','Currently reprogramming. Please wait. 🔄','Manifestation and panic attacks, mostly 😅🌟'],
+    savage: ['My mindset is the competition\'s nightmare 🧠🔥','Rewired. Rebuilt. Unstoppable. 💪','Soft energy, iron mindset. 💡','The inner work is already done 🏆','Your doubt is my fuel 🔥'],
+    motivational: ['Your mindset is the engine of everything you achieve 🧠','Change your thoughts. Change your trajectory. 💡','The strongest muscle is the mind 💪','Inner work leads to outer results 🔥','Invest in your mindset. ROI is infinite. ✨'],
+    minimal: ['Mindset · Growth · Discipline','Mind over everything 🧠','Coach | Mentor | Guide','Think better. Live better.','Growth mindset, daily 💡'],
+    luxury: ['A premium mindset creates a premium life 💎🧠','Elite thinking for elite living 👑','Luxury starts in the mind 💎','Sophisticated psychology. Refined results. ✨','The most valuable investment: your mind 🏆'],
+    confident: ['My mindset is my greatest competitive advantage 🧠💪','I\'ve already decided to win 🏆','Inner strength is my default setting 🔥','My beliefs create my reality. Constantly upgrading. 💡','Unshakeable mindset. Proven results. 💎'],
+    humble: ['Still doing the inner work every day 🧠🙏','Grateful for every mindset shift 🌱','Growing through what I\'m going through 🌿','Learning to think better, slowly ✨','The work is never done, and that\'s okay 💡'],
+    mysterious: ['The transformation they won\'t see until it\'s complete 🌑🧠','Rewiring in silence. Emerging different. 🔮','The mind is working. The world doesn\'t know yet. 🌀','Becoming something unrecognizable to my former self 💡🌙','Mental shifts that change everything 🚀']
+  },
+  productivity: {
+    professional: ['Productivity system designer | GTD & deep work specialist','Efficiency consultant | Streamlining workflows for high-performers','Productivity coach | Time management & focus systems expert','Creator economy productivity strategist | Content operations','Systems thinker | Building scalable personal & professional workflows'],
+    aesthetic: ['productive & pretty about it ✨📋','aesthetic systems & intentional days 🌿','organizing life, one beautiful system at a time 🌸','slow productivity, fast results 💫','notion + matcha + ambition ☕📋'],
+    funny: ['Made a productivity system instead of being productive 😅','I have 47 tabs open right now. All important. 😂','Time blocking is just procrastination with a calendar 🤷','My productivity app notified me I\'m not being productive 😂📱','Optimizing everything. Completing some things. 😅'],
+    savage: ['I do in 3 hours what others do in 8 💪⏱️','No busy = no value. I stay valuable. 🔥','Your excuse is someone else\'s accomplishment ⏰','I don\'t manage time. I dominate it. 🏆','Systems > hustle. Always. 💡'],
+    motivational: ['Productivity is just freedom in disguise ⏱️','Build systems that work even when you don\'t 💡','Every minute optimized is a minute toward your dreams 🔥','Do less. Accomplish more. Live better. ✨','Productivity is the discipline to focus on what matters 💪'],
+    minimal: ['Systems · Focus · Output','Building better systems 📋','Productivity | Always optimizing','Less noise. More work.','Deep work, daily ⏱️'],
+    luxury: ['Premium productivity systems for premium achievers 💎⏱️','Luxury of time created through elite systems 👑','Elite efficiency. Refined output. 💎','Where organization meets excellence ✨','The most valuable currency: time. I invest wisely. 🏆'],
+    confident: ['My systems run while others plan theirs 💪⏱️','I finish what others start 🏆','Productivity that compounds over years 🔥','Disciplined by design, not by force 💡','My output speaks louder than any bio 📋'],
+    humble: ['Still optimizing my own systems every day 📋🙏','Building better habits slowly 🌱','Grateful for every focused work session ✨','Learning to do less, but better 🌿','Progress through patience and process 💡'],
+    mysterious: ['The most productive people are invisible until they aren\'t 🌑⏱️','Building in the margins of everyone else\'s free time 🔮','Output coming. Stay tuned. 🌀','The system is running. You\'ll see the results. 💡🌙','Optimized for the long game 🚀']
+  },
+  study: {
+    professional: ['Academic researcher | Published in [journal] | PhD candidate','Study skills coach | Academic performance specialist','Educational content creator | Study methodology & learning science','Tutor & academic mentor | STEM & humanities specialist','Learning designer | Evidence-based study systems'],
+    aesthetic: ['study aesthetic & coffee mornings ☕📖','desk setup + soft focus ✨','reading, writing & growing 🌿','studygram vibes 📚✨','books & golden hour 🌸'],
+    funny: ['Professional highlighter of textbooks I never re-read 😅📚','Studying in 25-minute sessions (45-minute naps) ⏱️😂','My notes make sense to me. That\'s it. 📝😅','Passed by the grace of God and caffeine ☕😂','Office hours? I know them by first name 📚😅'],
+    savage: ['While you scrolled, I studied 📚💪','My notes are better than your textbook 📝','Graduated top of class. Twice. 🏆','I don\'t cram. I master. 💡','Exam season? My season. 🏆'],
+    motivational: ['Every page read is progress toward your dream 📚💪','Study hard today for the freedom you want tomorrow 🎓','Knowledge is the one asset nobody can take from you ✨','You\'re not studying. You\'re investing. 💡','Discipline in studying creates freedom in life 🔥'],
+    minimal: ['Student · Learner · Grower','Studying daily 📚','Read | Learn | Apply','Scholar in progress 📖','Books & ambition ✨'],
+    luxury: ['Investing in the most valuable asset: knowledge 💎📚','Elite academic performance. Premium outcomes. 👑','Scholarly excellence in a refined package 💎','Quality of thought creates quality of life ✨','The educated mind is the ultimate luxury 🏆'],
+    confident: ['Academic excellence isn\'t a goal, it\'s my baseline 📚💪','I study smarter and work harder than the curve 🏆','My notes are basically published material 📝','First in class because I decided to be 🎓','Knowledge compounds. I invest daily. 💡'],
+    humble: ['Just trying my best every study session 📚🙏','Grateful for every professor and mentor 🌿','One page at a time 📖','Still figuring out my best study methods 🌱','Learning to love the process ✨'],
+    mysterious: ['Studying things nobody else is studying yet 🌑📚','The preparation nobody sees, the results everyone will 🔮','Academic rabbit holes with no end 🌀','Building understanding so deep it becomes intuition 💡🌙','What I\'m learning will make sense later 🎓']
+  },
+  fashion: {
+    professional: ['Fashion designer | Sustainable luxury & artisanal craftsmanship','Stylist & creative director | Editorial & commercial fashion','Fashion writer & critic | Contributing to [publication]','Personal stylist | Building wardrobes that work for real life','Fashion brand consultant | Product development & positioning'],
+    aesthetic: ['dressing like a painting ✨👗','soft wardrobe, bold identity 🌸','vintage finds & intentional style 🌿','curating outfits like they\'re art 💫','aesthetic dresser, always 🤍'],
+    funny: ['Wore it for the \'gram, regretted it IRL 😅👗','My wardrobe is where good money goes to die 😂','Fashion victim? Guilty 😅✨','Buying things I\'ll wear once and love forever 👗😂','OOTD: Outfit Of The Day (when I actually get dressed) 😂'],
+    savage: ['I don\'t follow trends. I wear what I want. 👗','My wardrobe is more curated than your Pinterest 🏆','Dressed better than the occasion requires. Always. 💎','Fashion is armor. I come equipped. 🔥','You noticed my outfit. That\'s enough. 💫'],
+    motivational: ['Style is self-expression without words 👗✨','Dress for the life you\'re building, not the one you have 💪','Fashion is art you wear every day 🎨','Your style tells your story before you say a word 💡','Express yourself. Dress boldly. Live freely. 🔥'],
+    minimal: ['Fashion · Style · Identity','OOTD daily 👗','Stylist | Creator | Curator','Minimal wardrobe, maximal impact','Dressing intentionally ✨'],
+    luxury: ['Luxury fashion with irreplaceable provenance 💎👗','Couture sensibility in every outfit choice 👑','Dressed to elevate, always 💎','Premium wardrobe. Premium presence. ✨','Where fashion meets connoisseurship 🏆'],
+    confident: ['I wear what I want and wear it unapologetically 👗💪','My style is the first thing they notice 💎','Fashion is power. I wear it accordingly. 🔥','Dressed to impress myself. Everyone else is a bonus. ✨','My wardrobe is my autobiography 👗🏆'],
+    humble: ['Still finding my style, and loving the journey 👗🙏','Fashion inspiration keeps me going 🌿','Grateful for every thrift store find ✨','Dressing better every season 🌸','Learning the art of style slowly 💡'],
+    mysterious: ['My style is an equation only I understand 🌑👗','Dressed for a world that doesn\'t exist yet 🔮','The outfit makes sense when you see the full picture 🌀💎','What I\'m wearing is the least interesting thing about me 🌙','Style as a private language ✨']
+  },
+  travel: {
+    professional: ['Travel journalist & photographer | Contributor to [publication]','Destination expert | Luxury & adventure travel consultant','Travel content creator | Brand partnerships & tourism boards','Digital nomad & remote work advocate | Inspiring location-independent careers','Travel writer | Author | Building a life between continents'],
+    aesthetic: ['collecting stamps & golden hours ✈️✨','wandering intentionally 🌿','every city has a different light 📷','slow travel, deep experiences 🌸','adventures & aesthetic everywhere 💫'],
+    funny: ['Google Maps is my love language ✈️😂','Paying for trips with credit card points & optimism 😅','I "travel for work" (I get lost for work) 😂🗺️','My bank account and my passport are always empty simultaneously 😭✈️','Jet lagged in every timezone 😅'],
+    savage: ['Been everywhere. Seen everything. Still not impressed. ✈️','I don\'t take vacations. I change latitudes. 🌍','My stories from one trip > your highlights reel 💪✈️','Travelled to 40+ countries. Nobody beats my passport. 🏆','Amateur travellers see sights. I see cultures. 🌍'],
+    motivational: ['Travel is the only thing you buy that makes you richer ✈️','See the world before the world changes ✨','Every new place is a new version of yourself 🌍','Your greatest education is the world 💡','Pack less. Experience more. Live fully. 🌿'],
+    minimal: ['Traveller · Explorer · Storyteller','Wandering daily ✈️','Explorer | Creator | Nomad','Collecting places 🌍','Travel · Photography · Stories'],
+    luxury: ['Five-star experiences in extraordinary destinations 💎✈️','Luxury travel curation for discerning explorers 👑','The finest hotels. The rarest experiences. 💎','Elite travel for elevated perspectives ✨','Where luxury meets adventure 🏆'],
+    confident: ['40+ countries and I\'m just getting started ✈️💪','My passport is my greatest achievement 🌍','I\'ve lived in more cities than most have visited 🏆','World traveller. No exceptions. No excuses. ✈️','I don\'t dream of places. I go to them. 💡'],
+    humble: ['Grateful for every new destination 🌍🙏','Still discovering how much I have left to see ✈️','Every trip teaches me something new 🌱','Blessed to see the world, one trip at a time 🌿','Humble traveller with big wanderlust ✨'],
+    mysterious: ['Destinations unknown until I arrive 🌑✈️','I\'m somewhere beautiful. That\'s all. 🔮','Travel diary that nobody reads until I\'m gone 🌀','The world is larger than my bio 🌍🌙','En route to somewhere extraordinary 🚀✈️']
+  },
+  photography: {
+    professional: ['Professional photographer | Commercial & editorial | Booking open','Fine art photographer | Gallery exhibited | Limited edition prints','Photojournalist | Documenting the human experience worldwide','Wedding & portrait photographer | Luxury & boutique clientele','Photography director | Campaign, fashion & branded content'],
+    aesthetic: ['finding light in unexpected places 📷✨','documentary of a beautiful life 🌿','frames that feel like feelings 🌸','photography as slow observation 💫','aesthetic photographer, always looking 🤍'],
+    funny: ['Taking 300 photos to find 1 good one 📷😅','Golden hour? I\'ve been waiting since noon 😂☀️','My camera roll is a cry for help 📸😂','Professional over-editor of perfectly good photos 😅','Will take portraits of your cat, no questions asked 📷😂'],
+    savage: ['I don\'t take photos. I make them. 📷🔥','Other photographers filter reality. I reveal it. 💪','My worst shot > your best shot 🏆','Lighting? Already perfect in my mind. 📷','The shot you stole from me? That\'s called inspiration. 😏'],
+    motivational: ['Every great photographer is first a great observer ✨','Light is waiting to be seen. Point your lens toward it. 📷','Photography is the art of presence 💡','The best camera is the one that\'s with you 🔥','Document your life like it\'s worth remembering. It is. 🌍'],
+    minimal: ['Photographer · Storyteller · Observer','Shooting daily 📷','Lens on | Always creating','Frame everything ✨','Photography · Light · Life'],
+    luxury: ['Fine art photography for collectors & curators 💎📷','Premium portraiture & commercial photography 👑','Where craft meets luxury visual storytelling 💎','Limited edition prints. Investment quality. ✨','The finest photography for the finest clients 🏆'],
+    confident: ['My images tell stories others can\'t see 📷💪','20+ years behind the lens. Every shot counts. 🏆','Published, exhibited, and still shooting daily 📷','My eye sees what others miss 🔥','Commissioned by brands you recognize 💎'],
+    humble: ['Still chasing the perfect light 📷🙏','Every shoot is a chance to learn 🌱','Grateful for every subject who trusts my lens 🌿','Learning photography never ends ✨','Just trying to capture beautiful moments 💙'],
+    mysterious: ['I photograph what others walk past 🌑📷','The images nobody else thought to take 🔮','Documenting something that won\'t exist tomorrow 🌀','The story is in the shadows 📷🌙','Frame after frame, building something only I understand 🚀']
+  }
+};
+
+function getBios(niche, tone) {
+  const niches = BIOS[niche];
+  if (!niches) return null;
+  return niches[tone] || niches['confident'] || null;
+}
+
+function generateBios() {
+  const niche = document.getElementById('bio-niche').value;
+  const tone = document.getElementById('bio-tone').value;
+  showLoader('bio-output');
+
+  setTimeout(() => {
+    const bios = getBios(niche, tone);
+    if (!bios || !bios.length) {
+      showEmpty('bio-output', 'No bios found for this combination — try a different pairing!');
+      return;
+    }
+    const output = document.getElementById('bio-output');
+    output.innerHTML = `<div class="output-list">
+      ${bios.map((b, i) => `
+        <div class="output-item" style="animation-delay:${i*40}ms">
+          <span class="output-item-text">${b}</span>
+          <button class="copy-btn" onclick="copyText(${JSON.stringify(b)},this)">Copy</button>
+        </div>`).join('')}
+    </div>`;
+  }, 400);
+}
+
+/* ═══════════════════════════════════════════
+   ④ CAPTION GENERATOR
+═══════════════════════════════════════════ */
+const CAPTIONS = {
+  chill: [
+    'doing absolutely nothing and somehow that\'s the most productive day ✌️',
+    'some days are for doing nothing. this is one of them 🌿',
+    'slow day, soft vibes, no complaints 🌙',
+    'unbothered. unrushed. exactly where I want to be 😌',
+    'peace is the goal and today we\'re winning 🌿',
+    'not every day needs to be a milestone ✨',
+    'today I chose stillness over speed 🍃',
+    'coffee, quiet, and absolutely nothing on the agenda ☕'
+  ],
+  savage: [
+    'the upgrade you didn\'t see coming 😏',
+    'blocking out the noise was the best investment I made',
+    'they counted me out. interesting choice. 😌',
+    'i\'m doing better than your opinion of me',
+    'soft girl? sure. pushover? never 💅',
+    'my circle got smaller and my life got better. coincidence? 🤷',
+    'not for everyone. that\'s kind of the point.',
+    'moving in silence is so much more satisfying 🌑'
+  ],
+  romantic: [
+    'every love story is beautiful. ours is my favorite 🌹',
+    'found my person and somehow the world got softer ✨',
+    'the little moments are the big ones 🌸',
+    'loving you feels like coming home 🤍',
+    'some things are just better together 🌿',
+    'the best kind of love is the quiet, everyday kind ☁️',
+    'here\'s to the person who makes ordinary days extraordinary 🌹',
+    'written in the stars and all that ✨🌙'
+  ],
+  aesthetic: [
+    'soft moments & golden light ✨',
+    'collecting memories, not things 🤍',
+    'feeling like a main character in my own story 🌙',
+    'everything is beautiful if you slow down enough to see it 🌿',
+    'the world through my eyes, unfiltered 🌸',
+    'living in soft pastels and natural light ☁️',
+    'find beauty in the smallest corners 🌾',
+    'romanticizing every single moment ✨'
+  ],
+  motivational: [
+    'the version of you from a year ago would be proud 🔥',
+    'it\'s not about being the best. it\'s about being better. 💪',
+    'you don\'t need more time. you need more intention. ⏰',
+    'every day above ground is a win. build on it. ✨',
+    'the obstacle is the way. always has been. 🌊',
+    'discipline is the most loving thing you can give your future self 💡',
+    'start before you\'re ready. iterate. improve. 🚀',
+    'your potential doesn\'t care about your feelings. execute. 💪'
+  ],
+  confident: [
+    'i know my worth. now adjusting the price accordingly 💎',
+    'walked in, changed the energy, walked out. as always. ✨',
+    'not for everyone. not trying to be. 😌',
+    'i don\'t compete. i create different leagues. 💪',
+    'doing great things quietly is still doing great things 🌙',
+    'unbothered is a lifestyle i\'ve fully adopted 🌿',
+    'the glow up is a daily commitment 💫',
+    'comfortable in every room i walk into ✨'
+  ],
+  sad: [
+    'healing isn\'t linear and that\'s okay 🌧',
+    'some chapters end before you\'re ready',
+    'it\'s okay to not be okay for a while 🌱',
+    'feeling it so I can get through it 🌊',
+    'the tough seasons always make the good ones sweeter',
+    'sometimes you just need to sit with it 🌙',
+    'growing through what I\'m going through 🌱',
+    'the rain doesn\'t last forever ☁️'
+  ],
+  mysterious: [
+    'not everything needs a caption 🌑',
+    'some chapters are still being written 🌙',
+    'what you see is only part of the story 🌊',
+    'moving differently now 🌑',
+    'things are shifting. quietly. 🌀',
+    'the transformation happens in private ✨',
+    'i know something you don\'t 😌',
+    'in progress 🌙'
+  ],
+  funny: [
+    'POV: you\'re actually functioning today 😂',
+    'that\'s it. that\'s the caption. 🤷',
+    'doing my best. legally, that\'s all i can say. 😅',
+    'my vibe is \'trying my best and it shows\' 😂',
+    'current mood: chaotic neutral ⚡',
+    'not thriving, but existing confidently 😅✨',
+    'making it look easy when it is definitely not 😂',
+    'the main character of my own mess 🎭'
+  ],
+  luxury: [
+    'the finer things aren\'t always the most expensive 💎',
+    'investing in experiences that last longer than things ✨',
+    'everything I own was earned. nothing was given. 💎',
+    'quality over quantity, in everything 👑',
+    'the lifestyle is a result of the discipline 💎',
+    'it took work to get here. worth every bit of it. ✨',
+    'excellence as a standard, not a goal 💎',
+    'built this beautifully 🌟'
+  ],
+  hustle: [
+    'grinding when nobody\'s watching. they\'ll notice when it\'s done. 🔥',
+    'the work ethic is not negotiable 💪',
+    'every late night is a deposit into the future 💰',
+    'building in silence, launching in public 🚀',
+    'busy building a life I\'m proud of ⚡',
+    'the version of me 5 years from now is why I\'m working now 🔥',
+    'no shortcuts. no complaints. no days off. 💪',
+    'the obsession is the advantage 🏆'
+  ],
+  late_night: [
+    '2am thoughts hit differently 🌙',
+    'the city never really sleeps and neither do I 🌃',
+    'late nights and big thoughts ✨',
+    'there\'s something about 3am that makes everything clearer 🌙',
+    'nights like this are why I write things down 🌃',
+    'the stillness at night is where ideas live 💡',
+    'everyone else is asleep. this is my time. 🌙',
+    'chasing midnight productivity 🌃✨'
+  ],
+  success: [
+    'the results were always going to come. i just had to stay consistent. 🏆',
+    'it all made sense eventually ✨',
+    'the version of me who started this would be proud 🏆',
+    'stayed quiet. did the work. here we are. 💪',
+    'the dream got louder the more I worked toward it 🚀',
+    'every sacrifice had a purpose. now I see it. ✨',
+    'arrived. but the work doesn\'t stop 🏆',
+    'the long game always wins 💡'
+  ],
+  calm: [
+    'found peace and I\'m not letting go of it 🍃',
+    'calm is the new strength ✨',
+    'learning to do less. experiencing more. 🌿',
+    'the quieter I became, the more I could hear 🌊',
+    'peace isn\'t passive. it\'s something I choose every day. 🍃',
+    'slow down and notice how good things already are 🌸',
+    'stillness is the foundation everything good is built on 🌿',
+    'calm mind, clear path ✨'
+  ],
+  gym: [
+    'didn\'t want to come. glad I did. every time. 💪',
+    'the discipline to show up when you don\'t want to is the whole thing 🏋️',
+    'every rep is a vote for who you\'re becoming 🔥',
+    'the gym gives back exactly what you put in 💪',
+    'strong body, clearer mind, no exceptions 🏋️',
+    'showing up for myself, daily 💪',
+    'the results are just the receipt. the work is the point. 🏋️',
+    'this is where excuses go to die 🔥'
+  ]
+};
+
+function generateCaptions() {
+  const vibe = document.getElementById('cap-vibe').value;
+  showLoader('cap-output');
+
+  setTimeout(() => {
+    const caps = CAPTIONS[vibe] || [];
+    if (!caps.length) { showEmpty('cap-output', 'No captions found'); return; }
+
+    document.getElementById('cap-output').innerHTML = `<div class="output-list">
+      ${caps.map((c, i) => `
+        <div class="output-item" style="animation-delay:${i*35}ms">
+          <span class="output-item-text">${c}</span>
+          <button class="copy-btn" onclick="copyText(${JSON.stringify(c)},this)">Copy</button>
+        </div>`).join('')}
+    </div>`;
+  }, 400);
+}
+
+/* ═══════════════════════════════════════════
+   ⑤ HASHTAG GENERATOR
+═══════════════════════════════════════════ */
+const HASHTAGS = {
+  student: ['#studentlife','#studygram','#studymotivation','#collegelife','#campus','#studying','#studentproblems','#degreelife','#universitylife','#studyhard','#campuslife','#dormlife','#exams','#studyblr','#academiclife','#studentgrind','#collegestudent','#learningeveryday','#gradlife','#dormroom','#studygoals','#studybreak','#studentmotivation','#futureleader','#scholarlife'],
+  mun: ['#mun','#modelun','#diplomat','#delegate','#munlife','#worldaffairs','#publicdebate','#internationaldiplomacy','#munconference','#bestdelegate','#debate','#globalleader','#publicpolicy','#muncommunity','#diplomacy','#internationalrelations','#worldpeace','#munresolution','#munadelegate','#munner','#youthleader','#policydebate','#munchair','#globaldiplomacy','#futurediplomat'],
+  business: ['#business','#entrepreneur','#startup','#success','#hustle','#leadership','#marketing','#growth','#mindset','#goals','#grind','#businesstips','#smallbusiness','#ecommerce','#digitalmarketing','#branding','#sales','#productivity','#entrepreneurship','#businessowner','#startuplife','#CEO','#founder','#businessgrowth','#worksmarter'],
+  entrepreneur: ['#entrepreneurship','#founder','#startuplife','#buildingempires','#startupfounder','#entrepreneurmindset','#buildingbusinesses','#founderlife','#scalingup','#venturecapital','#pitchdeck','#growthhacking','#businessbuilder','#startupgrowth','#ycombinator','#techstartup','#sideproject','#buildinpublic','#saas','#productmarket','#fundraising','#angelinvestor','#mvp','#b2b','#disrupt'],
+  fitness: ['#fitness','#gym','#workout','#fitfam','#health','#motivation','#fitlife','#training','#bodybuilding','#cardio','#lifting','#gains','#healthylifestyle','#personaltrainer','#sweat','#fitnessmotivation','#weightlifting','#gymlife','#activelifestyle','#fitnessgoals','#calisthenics','#crossfit','#gymrat','#strengthtraining','#nutrition'],
+  aesthetic: ['#aesthetic','#softaesthetic','#aestheticvibes','#aestheticphotography','#aestheticliving','#aestheticgram','#aestheticlife','#minimalstyle','#slowliving','#intentionalliving','#curated','#cleanaesthetic','#softlife','#visualstorytelling','#minimalism','#moodboard','#feedgoals','#cozyliving','#aestheticinterior','#goldenhourstyle','#ethereal','#dreaymood','#peacefullife','#authenticliving','#calmvibes'],
+  influencer: ['#influencer','#contentcreator','#content','#socialmedia','#socialmediamarketing','#ugc','#brandcollaboration','#microinfluencer','#contentcreation','#digitalcreator','#tiktokcreator','#instagramcontent','#collab','#creatoreconomy','#influencerlife','#followme','#promo','#lifestyleinfluencer','#brandpartner','#creatorhub','#ugccreator','#socialmediacreator','#contentmarketing','#reels','#contentideas'],
+  tech: ['#tech','#coding','#developer','#programming','#software','#javascript','#python','#webdev','#uiux','#design','#devlife','#100daysofcode','#opensource','#github','#startup','#innovation','#ai','#cybersecurity','#datascience','#softwareengineering','#machinelearning','#devops','#fullstack','#reactjs','#technews'],
+  developer: ['#developer','#webdeveloper','#frontend','#backend','#fullstackdeveloper','#reactdeveloper','#nodejs','#javascript','#html','#css','#coding','#coder','#programmers','#devlife','#buildingthings','#openSource','#github','#sideproject','#devtools','#deployment','#api','#programming','#learntocode','#codinglife','#techcareer'],
+  crypto: ['#crypto','#bitcoin','#ethereum','#blockchain','#defi','#nft','#web3','#altcoin','#hodl','#cryptotrading','#decentralized','#btc','#eth','#cryptoinvestor','#tokennomics','#layer2','#dao','#smartcontracts','#cryptonews','#cryptomarket','#dyor','#gm','#wagmi','#web3community','#cryptoeducation'],
+  motivation: ['#motivation','#mindset','#growth','#success','#hustle','#discipline','#goals','#selfimprovement','#personaldevelopment','#grindset','#winning','#levelup','#focus','#positivevibes','#selfdevelopment','#growthmindset','#motivationalquotes','#dailymotivation','#inspire','#noexcuses','#champion','#mentoring','#lifelessons','#becomingbetter','#transform'],
+  fashion: ['#fashion','#style','#ootd','#outfit','#streetstyle','#trending','#fashionblogger','#fashionista','#instafashion','#lookbook','#fashionstyle','#styleinspo','#clothingbrand','#minimalism','#aesthetic','#chic','#luxury','#designer','#fashionweek','#modestfashion','#fashionphotography','#wiwt','#fashionedit','#stylegoals','#outfitoftheday'],
+  travel: ['#travel','#wanderlust','#explore','#adventure','#traveling','#travelblogger','#travelgram','#backpacking','#travelphotography','#worldtravel','#traveltheworld','#instatravel','#tripadvisor','#traveler','#travellife','#globetrotter','#vacation','#bucketlist','#digitalnomad','#remotework','#solotravel','#travelinspiration','#travelgoals','#traveldiary','#passportlife'],
+  photography: ['#photography','#photographer','#portrait','#landscape','#streetphotography','#travel','#nature','#visualsofearth','#photooftheday','#instagram','#instagood','#instaart','#picoftheday','#photoshoot','#lens','#editing','#lightroom','#composition','#bokeh','#cinematography','#goldenhour','#documentaryphotography','#naturephotography','#portraitphotography','#photographylovers'],
+  gaming: ['#gaming','#gamer','#videogames','#pcgaming','#consolegaming','#esports','#gamingcommunity','#gaminglife','#twitch','#streamer','#gamingsetup','#battlestation','#gamersofinstagram','#gamingmemes','#rpg','#fps','#moba','#minecraft','#leagueoflegends','#callofduty','#playstation','#xbox','#nintendo','#indiegames','#gamedev'],
+  luxury: ['#luxury','#luxurylifestyle','#luxuryliving','#luxurytravel','#luxuryfashion','#highend','#premium','#exclusive','#elite','#ultrarich','#luxurybrands','#luxuryhomes','#luxuryhotel','#finedining','#privateaviation','#supercars','#luxurycars','#highendlife','#millionairemindset','#billionairlife','#opulence','#premiumquality','#luxurycollection','#refinedliving','#designerliving'],
+  mindset: ['#mindset','#growthmindset','#mentalhealthmatters','#selfawareness','#innerwork','#stoicism','#personaldevelopment','#mindfulness','#meditation','#journaling','#selfimprovement','#mentality','#positivity','#focus','#intention','#clarity','#mindfulness','#abundance','#levelup','#consciousliving','#psychology','#mentalhealth','#rewire','#habits','#neuroplasticity'],
+  productivity: ['#productivity','#timemanagement','#deepwork','#focusmode','#systemsthinking','#gettingthingsdone','#gtd','#nodistractions','#workflowoptimization','#habitstacking','#morningroutine','#productivityhacks','#mindfulwork','#focus','#pomodoro','#worksmarter','#efficieny','#dailyroutine','#intentionalliving','#timeblocking','#worklifebalance','#flowstate','#highperformance','#domore','#buildhabits']
+};
+
+function generateHashtags() {
+  const niche = document.getElementById('ht-niche').value;
+  showLoader('ht-output');
+
+  setTimeout(() => {
+    let tags = HASHTAGS[niche] || HASHTAGS['business'];
+    tags = shuffle(tags).slice(0, 25);
+
+    document.getElementById('ht-output').innerHTML = `
+      <div class="output-area">
+        <div class="hashtag-wrap">
+          ${tags.map((t, i) => `
+            <span class="hashtag" style="animation-delay:${i*20}ms" onclick="copyHashtag('${t}',this)">${t}</span>
+          `).join('')}
+        </div>
+        <button class="btn btn-ghost" onclick="copyAllHashtags()">Copy All 25 Hashtags</button>
+      </div>`;
+  }, 400);
+}
+
+window._lastHashtags = [];
+
+function copyHashtag(tag, el) {
+  copyText(tag, el);
+  el.classList.add('copied');
+  setTimeout(() => el.classList.remove('copied'), 2000);
+}
+
+function copyAllHashtags() {
+  const all = [...document.querySelectorAll('.hashtag')].map(el => el.textContent.trim()).join(' ');
+  copyText(all, null);
+  showToast('✓ All 25 hashtags copied!');
+}
+</script>
+</body>
+</html>
